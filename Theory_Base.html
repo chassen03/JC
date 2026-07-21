@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Theory Base — Field Notes</title>
+<style>
+  :root{
+    --paper:#F5F5F1;
+    --paper-2:#EFEFEA;
+    --card:#FFFFFF;
+    --ink:#17171E;
+    --ink-soft:#3A3A44;
+    --muted:#63636F;
+    --faint:#8E8E98;
+    --line:#E1E1DA;
+    --line-2:#D2D2CA;
+    --oxblood:#A9362E;
+    --oxblood-soft:#F3E4E2;
+    --green:#2E7350;
+    --green-soft:#E4EFE8;
+    --amber:#B07414;
+    --amber-soft:#F5EBD8;
+    --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,"Times New Roman",serif;
+    --mono:"SF Mono","JetBrains Mono",ui-monospace,Menlo,Consolas,"Liberation Mono",monospace;
+    --wrap:44rem;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth; -webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--serif);
+    font-size:18px;
+    line-height:1.66;
+    padding-bottom:5rem;
+  }
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} }
+
+  /* ---- sticky header ---- */
+  header.bar{
+    position:sticky; top:0; z-index:50;
+    background:rgba(245,245,241,.92);
+    backdrop-filter:saturate(120%) blur(8px);
+    -webkit-backdrop-filter:saturate(120%) blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .bar-inner{
+    max-width:var(--wrap); margin:0 auto;
+    padding:.7rem 1.15rem;
+    display:flex; align-items:baseline; gap:.6rem; flex-wrap:wrap;
+  }
+  .bar-title{ font-family:var(--mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink); font-weight:700;}
+  .bar-sub{ font-family:var(--mono); font-size:.66rem; letter-spacing:.1em; color:var(--faint); text-transform:uppercase;}
+
+  /* ---- nav chips ---- */
+  nav.chips{
+    max-width:var(--wrap); margin:0 auto; padding:.55rem 0 .2rem;
+    display:flex; gap:.4rem; overflow-x:auto; -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  nav.chips::-webkit-scrollbar{ display:none; }
+  nav.chips a{
+    flex:0 0 auto; text-decoration:none;
+    font-family:var(--mono); font-size:.68rem; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--ink-soft); background:var(--card);
+    border:1px solid var(--line-2); border-radius:999px;
+    padding:.4rem .8rem; white-space:nowrap;
+  }
+  nav.chips a:first-child{ margin-left:1.15rem; }
+  nav.chips a:last-child{ margin-right:1.15rem; }
+  nav.chips a:active{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
+
+  main{ max-width:var(--wrap); margin:0 auto; padding:0 1.15rem; }
+
+  /* ---- cover ---- */
+  .cover{ padding:2.6rem 0 1.4rem; border-bottom:2px solid var(--ink); }
+  .eyebrow{ font-family:var(--mono); font-size:.72rem; letter-spacing:.2em; text-transform:uppercase; color:var(--oxblood); font-weight:700; margin:0 0 .7rem;}
+  h1.cover-h{ font-size:2.5rem; line-height:1.05; letter-spacing:-.015em; margin:0 0 .5rem; font-weight:700;}
+  .cover-lede{ font-size:1.12rem; color:var(--ink-soft); font-style:italic; margin:.2rem 0 1.1rem; line-height:1.5;}
+  .cover-meta{ font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; color:var(--muted); text-transform:uppercase; }
+  .purpose{
+    margin-top:1.5rem; padding:1.05rem 1.15rem;
+    background:var(--card); border:1px solid var(--line); border-left:3px solid var(--oxblood);
+    border-radius:4px;
+  }
+  .purpose p{ margin:0; font-size:1rem; color:var(--ink-soft); }
+  .purpose strong{ color:var(--ink); }
+
+  /* ---- part headers ---- */
+  .part{ margin:2.6rem 0 0; }
+  .part-num{ font-family:var(--mono); font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; color:var(--oxblood); font-weight:700; }
+  h2.part-h{ font-size:1.62rem; line-height:1.15; letter-spacing:-.01em; margin:.25rem 0 .55rem; font-weight:700; }
+  .part-intro{ font-size:1rem; color:var(--ink-soft); margin:0 0 1.1rem; }
+
+  /* ---- collapsible ---- */
+  details.fold{ border-top:1px solid var(--line); }
+  details.fold > summary{
+    list-style:none; cursor:pointer;
+    padding:.95rem 0; display:flex; align-items:center; gap:.7rem;
+    font-family:var(--mono); font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink); font-weight:700;
+  }
+  details.fold > summary::-webkit-details-marker{ display:none; }
+  .fold-mark{ font-family:var(--mono); color:var(--oxblood); font-size:1rem; width:1rem; display:inline-block; }
+  details.fold[open] .fold-mark::before{ content:"–"; }
+  details.fold:not([open]) .fold-mark::before{ content:"+"; }
+  .fold-body{ padding-bottom:.6rem; }
+
+  /* ---- context list ---- */
+  .cond{ margin:0 0 .85rem; padding-left:1rem; border-left:2px solid var(--line-2); }
+  .cond b{ color:var(--ink); }
+  .cond span{ color:var(--ink-soft); }
+  .note{
+    margin-top:1rem; padding:.9rem 1.05rem; background:var(--paper-2);
+    border-radius:4px; font-size:.95rem; font-style:italic; color:var(--muted);
+    border:1px dashed var(--line-2);
+  }
+
+  /* ---- timeline cards ---- */
+  .stage{
+    background:var(--card); border:1px solid var(--line); border-radius:6px;
+    padding:1.1rem 1.15rem; margin:0 0 1rem;
+  }
+  .stage-idx{ font-family:var(--mono); font-size:.72rem; letter-spacing:.1em; color:var(--oxblood); font-weight:700; text-transform:uppercase;}
+  .stage h3{ font-size:1.2rem; margin:.2rem 0 .3rem; line-height:1.25; font-weight:700;}
+  .stage-cap{ font-style:italic; color:var(--muted); font-size:.95rem; margin:0 0 .7rem; }
+  .row{ margin:.5rem 0; }
+  .row .lab{ font-family:var(--mono); font-size:.66rem; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); display:block; margin-bottom:.1rem;}
+  .row .val{ font-size:.98rem; color:var(--ink-soft); }
+  .row .val b{ color:var(--ink); }
+  .subhead{ font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--oxblood); margin:.9rem 0 .3rem; font-weight:700;}
+
+  /* ---- principle cards ---- */
+  .principle{
+    background:var(--card); border:1px solid var(--line); border-radius:8px;
+    padding:1.2rem 1.15rem 1.3rem; margin:0 0 1.15rem;
+    position:relative; overflow:hidden;
+  }
+  .p-top{ display:flex; align-items:baseline; gap:.6rem; margin-bottom:.55rem; }
+  .p-id{
+    font-family:var(--mono); font-weight:700; font-size:.8rem; letter-spacing:.05em;
+    color:var(--paper); background:var(--ink); border-radius:4px; padding:.18rem .45rem; flex:0 0 auto;
+  }
+  .p-statement{ font-size:1.14rem; line-height:1.35; font-weight:700; color:var(--ink); margin:0; }
+  .block{ margin-top:.95rem; }
+  .block .lab{
+    font-family:var(--mono); font-size:.66rem; letter-spacing:.09em; text-transform:uppercase;
+    font-weight:700; display:inline-block; margin-bottom:.25rem;
+  }
+  .lab.neutral{ color:var(--faint); }
+  .lab.fail{ color:var(--oxblood); }
+  .lab.work{ color:var(--green); }
+  .lab.nuance{ color:var(--amber); }
+  .block p{ margin:0; font-size:.98rem; color:var(--ink-soft); line-height:1.58; }
+  .block p b{ color:var(--ink); }
+  .flag{
+    padding:.7rem .85rem; border-radius:5px; margin-top:.35rem;
+  }
+  .flag.fail{ background:var(--oxblood-soft); }
+  .flag.work{ background:var(--green-soft); }
+  .flag.nuance{ background:var(--amber-soft); }
+  .flag p{ font-size:.95rem; }
+  .followups{ margin:.3rem 0 0; padding:0; list-style:none; }
+  .followups li{ font-size:.95rem; color:var(--ink-soft); padding:.15rem 0 .15rem 1.1rem; position:relative; }
+  .followups li::before{ content:"?"; position:absolute; left:0; font-family:var(--mono); color:var(--oxblood); font-weight:700; }
+
+  /* ---- self assessment ---- */
+  .scale{ background:var(--card); border:1px solid var(--line); border-radius:6px; padding:1rem 1.1rem; margin:0 0 .8rem;}
+  .scale .n{ font-family:var(--mono); font-weight:700; font-size:1.25rem; color:var(--oxblood); }
+  .scale .n.mid{ color:var(--amber); }
+  .scale h4{ margin:.15rem 0 .3rem; font-size:1.02rem; font-weight:700;}
+  .scale p{ margin:0; font-size:.96rem; color:var(--ink-soft); }
+  .boundary{ padding-left:1rem; border-left:2px solid var(--oxblood); margin:0 0 .75rem; font-size:.97rem; color:var(--ink-soft);}
+  .boundary b{ color:var(--ink); }
+  .framing{ background:var(--paper-2); border-radius:6px; padding:.95rem 1.05rem; margin:0 0 .8rem; }
+  .framing p{ margin:0; font-size:.97rem; color:var(--ink-soft); }
+  .framing b{ color:var(--ink); }
+
+  /* ---- fast recall ---- */
+  .qa{ border-top:1px solid var(--line); padding:.85rem 0; }
+  .qa .q{ display:flex; gap:.5rem; align-items:flex-start; font-weight:700; color:var(--ink); font-size:1.02rem; margin-bottom:.35rem; }
+  .qa .q .mark{ font-family:var(--mono); color:var(--oxblood); font-weight:700; flex:0 0 auto; }
+  .qa .meta{ padding-left:1.3rem; }
+  .qa .meta .r{ font-size:.94rem; color:var(--ink-soft); margin:.1rem 0; }
+  .qa .meta .r b{ font-family:var(--mono); font-size:.66rem; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); font-weight:700;}
+
+  .star{ background:var(--card); border:1px solid var(--line); border-radius:6px; padding:1rem 1.1rem; margin:.9rem 0;}
+  .star .tag{ font-family:var(--mono); font-size:.66rem; letter-spacing:.08em; text-transform:uppercase; color:var(--oxblood); font-weight:700;}
+  .star h4{ margin:.2rem 0 .5rem; font-size:1.05rem; }
+  .star .step{ margin:.4rem 0; font-size:.96rem; color:var(--ink-soft); }
+  .star .step b{ font-family:var(--mono); font-size:.64rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink); font-weight:700; display:inline-block; min-width:5.2rem;}
+
+  /* ---- glossary ---- */
+  .gloss{ border-top:1px solid var(--line); padding:.75rem 0; }
+  .gloss .term{ font-weight:700; color:var(--ink); font-size:1rem; }
+  .gloss .who{ font-style:italic; color:var(--muted); font-size:.9rem; }
+  .gloss p{ margin:.2rem 0 0; font-size:.95rem; color:var(--ink-soft); }
+
+  /* ---- identity footer ---- */
+  .identity{
+    margin-top:2.4rem; padding:1.4rem 1.2rem;
+    background:var(--ink); color:var(--paper); border-radius:8px;
+  }
+  .identity .lab{ font-family:var(--mono); font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; color:#C9A9A5; font-weight:700; margin-bottom:.5rem;}
+  .identity p{ margin:0; font-size:1.08rem; line-height:1.5; font-style:italic; }
+
+  .foot{ text-align:center; margin:2rem 0 0; font-family:var(--mono); font-size:.66rem; letter-spacing:.08em; color:var(--faint); text-transform:uppercase;}
+
+  a{ color:var(--oxblood); }
+  a:focus-visible, summary:focus-visible{ outline:2px solid var(--oxblood); outline-offset:3px; border-radius:3px; }
+
+  @media (max-width:400px){
+    body{ font-size:17px; }
+    h1.cover-h{ font-size:2.05rem; }
+    h2.part-h{ font-size:1.42rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-inner">
+    <span class="bar-title">The Theory Base</span>
+    <span class="bar-sub">Field Notes · ~15 mo</span>
+  </div>
+  <nav class="chips" aria-label="Sections">
+    <a href="#context">0 · Context</a>
+    <a href="#timeline">1 · Timeline</a>
+    <a href="#theory">2 · Principles</a>
+    <a href="#self">3 · Self-read</a>
+    <a href="#recall">4 · Fast recall</a>
+    <a href="#glossary">5 · Concepts</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- COVER -->
+  <section class="cover">
+    <p class="eyebrow">Organizational Capability · Field Notes</p>
+    <h1 class="cover-h">The Theory Base</h1>
+    <p class="cover-lede">What I did, why it worked or didn't, and the principles underneath it.</p>
+    <p class="cover-meta">InsuranceDekho · Learning &amp; Organization Development · first job, ~15 months</p>
+
+    <div class="purpose">
+      <p>This is not a project log. It is the <strong>intellectual foundation</strong> underneath the work — the transferable principles about how organizations actually absorb culture and capability, discovered the hard way in one high-pressure first job. The projects are evidence; <strong>the principles are the asset</strong>. The aim is to reason from these under any question — not recite rehearsed stories.</p>
+    </div>
+  </section>
+
+  <!-- PART 0 : CONTEXT -->
+  <section class="part" id="context">
+    <p class="part-num">Part 0</p>
+    <h2 class="part-h">The operating context</h2>
+    <p class="part-intro">Every judgment below only makes sense against the environment it was made in. Stating this first is a discipline in itself: it separates <b>what the org made hard</b> from <b>what was mine to own</b> — and refusing to collapse those two is the core of honest self-assessment.</p>
+
+    <div class="cond"><b>Velocity culture.</b> <span>~2 releases/week, frequent ~4am nights, “get the work today, deliver today.” Firefighting was the steady state, not the exception — so anything that pulled senior people out of the fire read as a tax.</span></div>
+    <div class="cond"><b>The hiring paradox.</b> <span>Very high attrition, yet tech/product hiring froze for long stretches — while the same teams demanded onboarding and capability programs. A contradiction no design survives.</span></div>
+    <div class="cond"><b>Context lived in heads.</b> <span>Knowledge sat in individuals, not systems. When people left — including two tech HRBPs and their manager — the tacit knowledge left with them.</span></div>
+    <div class="cond"><b>No prioritization.</b> <span>“Everything is a priority” was literal. Teams wouldn’t narrow 200 topics to 10; the cultural default was to do everything at once.</span></div>
+    <div class="cond"><b>Channel reality.</b> <span>The org lived on Slack. HR and internal comms went to Gmail — largely unread. This one fact silently broke several initiatives, including Belongboard’s automation.</span></div>
+    <div class="cond"><b>Low psychological safety.</b> <span>A company that didn’t believe in anonymity; feedback triggered defensiveness; in one function, documented verbal abuse of junior staff.</span></div>
+    <div class="cond"><b>Where L&amp;D sat.</b> <span>L&amp;D was a Centre of Excellence that designs and hands off; HRBPs held the context and the execution leverage. A live merger reshaped priorities mid-stream.</span></div>
+
+    <p class="note">Governing implication: in this environment, any intervention that demanded scarce senior time, relied on email, or required the org to prioritize was structurally disadvantaged before it began.</p>
+  </section>
+
+  <!-- PART 1 : TIMELINE -->
+  <section class="part" id="timeline">
+    <p class="part-num">Part 1</p>
+    <h2 class="part-h">The timeline &amp; the arc</h2>
+    <p class="part-intro">The through-line in one sentence: a shift from <b>“L&amp;D delivers programs to people”</b> to <b>“design systems that let an organization build capability itself — matched to how people work, owned by those with authority, understood at the level of why.”</b> Most of it happened in the first <b>8–10 months</b> of a first job. Tap a stage to expand.</p>
+
+    <details class="fold" open>
+      <summary><span class="fold-mark"></span>Stage 1 — Belongboard, the ambitious build</summary>
+      <div class="fold-body">
+        <div class="stage">
+          <span class="stage-idx">Stage 01</span>
+          <h3>Belongboard</h3>
+          <p class="stage-cap">The thesis at full commitment — the build that had to fail for the education to begin.</p>
+          <div class="row"><span class="lab">What</span><span class="val">A CHRO-sponsored five-day induction for tech &amp; product joiners, built around <b>relationship-transfer</b> (meeting people) over content-delivery, backed by a fully automated governance layer (AppScript + Cloud): welcome mails, daily session reminders, end-of-day forms, auto-compiled reporting, calendar-blocking.</span></div>
+          <div class="row"><span class="lab">Owned</span><span class="val">Primary research (senior leaders + recent joiners), full curriculum design, the automation architecture end-to-end.</span></div>
+          <div class="row"><span class="lab">Outcome</span><span class="val">Launched; <b>no cohort completed it.</b> Adoption failed — tech wouldn’t prioritize onboarding, buddy/manager info never flowed, and (discovered later) email-based comms were invisible to a Slack-native org.</span></div>
+          <div class="row"><span class="lab">Lesson planted</span><span class="val">You cannot install a capability an organization doesn’t believe it needs. Automation buys compliance at best, never buy-in.</span></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary><span class="fold-mark"></span>Stage 2 — The Learning Series, field education</summary>
+      <div class="fold-body">
+        <div class="stage">
+          <span class="stage-idx">Stage 02</span>
+          <h3>The Learning Series</h3>
+          <p class="stage-cap">One AOP line + a budget → a full cross-functional program across HR, Strategy, Product, Tech. ~15+ sessions, 4 months. The classroom for how orgs actually behave.</p>
+          <p class="subhead">2a · Tech — the immovable constraint</p>
+          <div class="row"><span class="val">200+ topics, zero prioritization; vendors declined the constraints (2-hour physical sessions, tight budget); some disengaged. Mid-project, tech hiring froze. <b>Nothing shippable emerged.</b> Lesson: some constraints — an org that won’t prioritize — can’t be out-worked.</span></div>
+          <p class="subhead">2b · Product — execution design + backbone</p>
+          <div class="row"><span class="val">First session failed: participants brought in only at the end, arrived disengaged (“too basic / not for me”). Reassigned blame from the facilitator to <b>her own execution design</b>. Then fought the Head of Product on a trainer choice, pushed past his bias — and was vindicated; the redesigned workshop (1 hr theory, 7 hrs doing) drew the strongest feedback. Lessons: never include participants at the end; match the trainer to the <b>learner’s world</b>; hold a position against seniority when the evidence is yours.</span></div>
+          <p class="subhead">2c · Strategy / Analytics — the graduation move</p>
+          <div class="row"><span class="val">Under active pressure to continue, she <b>killed her own program</b> — generic sessions were wrong for a ~7-person team under crushing load. Pushed back on the CFO. Re-engineered it so the <b>Head of Analytics taught the weakest performers himself</b>. Lesson (the whole arc, proven): you can’t push capability — you design it in, carried by an owner with authority.</span></div>
+          <p class="note">Attributable signal — the CHRO, publicly, asking for her: “where is she, she’s holding everything on her back.” A <b>reliability</b> signal, not yet a strategic-impact one.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary><span class="fold-mark"></span>Stage 3 — The Culture System (OD)</summary>
+      <div class="fold-body">
+        <div class="stage">
+          <span class="stage-idx">Stage 03</span>
+          <h3>The Culture System</h3>
+          <p class="stage-cap">Mostly self-initiated, mostly outside charter. Not one project — an integrated, multi-layer cultural operating system.</p>
+          <div class="row"><span class="lab">Sanskruti / Culture Marathon</span><span class="val">Her idea. 6 pillars, 29 behaviors, 8 months unbroken, 3 low-friction comms/week (behavior / culture-seed / doodle), 100+ solo creatives. Result: people across bands proactively asked HRBPs who made it — <b>organic pull in an org that ignores internal comms.</b></span></div>
+          <div class="row"><span class="lab">The booklet</span><span class="val">Refused the requested do’s-and-don’ts list; built a leadership self-reflection instrument (9 everyday scenarios × pillar questions) on the thesis that leaders form culture through everyday talk. <b>Held its release</b> because she read the org wasn’t ready — the exact judgment Belongboard lacked.</span></div>
+          <div class="row"><span class="lab">Cascades</span><span class="val">Band-differentiated on a real theory — lower bands <b>experience</b> culture, leaders <b>author</b> it — so they can’t get the same content. Rebuilt on storytelling (the Mr. Bean “prudent &amp; frugal” anti-hero) because she’d sat through a resented 3-hour deck and refused to inflict it on anyone.</span></div>
+          <div class="row"><span class="lab">Appreciation Cards</span><span class="val">Designed + launched; adoption engineered by calendarizing it for each leader and cascading legitimacy top-down (CXO→SLT→Directors) so <b>no single owner bore the liability</b> — directly solving Belongboard’s ownership failure.</span></div>
+          <div class="row"><span class="lab">IMPACT Hour</span><span class="val">Team-by-team, one month each; teams diagnose their <b>own</b> culture gaps (anonymous survey → Figma red/green → root-cause frameworks → decision matrix). Solves the series’ “don’t hand people the answer” failure. Pushed by the merger.</span></div>
+          <div class="row"><span class="lab">Marathon 2.0</span><span class="val">Merger-driven. Moved from <b>what</b> the behaviors are to <b>why</b> they exist at the human level (e.g. the evolutionary roots of defensiveness). Behaviors stick only when people understand the reason.</span></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary><span class="fold-mark"></span>Stage 4 — VRM → First-Time-Manager (the completed chain)</summary>
+      <div class="fold-body">
+        <div class="stage">
+          <span class="stage-idx">Stage 04</span>
+          <h3>VRM → First-Time-Manager program</h3>
+          <p class="stage-cap">The one that went the full distance: diagnosed → redesigned → ran → observable change.</p>
+          <div class="row"><span class="val">Handed a lazy content request (“send the drive link”). Refused to run blind. Deployed an <b>anonymous survey in a company that had never permitted anonymity</b> — which surfaced documented abuse of junior staff, escalated to the CEO, and <b>inverted the project</b>: the real intervention point wasn’t the stressed VRMs (interns/first-jobbers) but the <b>first-time team leads</b> promoted for IC excellence with no management capability. Redesigned around early-career psychology (authority + first job → freeze, drop ownership under criticism) and reframed the TL’s job from out-performing to growing ICs. <b>Ran with a real cohort; observable change occurred.</b> (Exact metric to be specified — the highest-value evidence to firm up.)</span></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary><span class="fold-mark"></span>Stage 5 — The O'Reilly decision (judgment vs. authority)</summary>
+      <div class="fold-body">
+        <div class="stage">
+          <span class="stage-idx">Stage 05</span>
+          <h3>The O'Reilly decision</h3>
+          <p class="stage-cap">The clearest “backbone + primary research vs. senior power” story.</p>
+          <div class="row"><span class="val">Ordered by the CTO to buy a ₹12L license, ASAP, as “industry best.” Refused to execute blind (“I need to be sure”). Ran <b>30–40 SDE interviews</b> on how tech people at different levels actually learn — juniors patch via AI and can’t afford depth, seniors already self-serve, so a book-heavy platform serves neither. Connected it to the business logic the CTO couldn’t see (a KPI change forcing AI use + 3–4× output <b>while</b> learning, on a platform built for slow depth) and predicted the initiative would fail. Then had a ~90-minute conversation challenging the premise directly. Also built the auto-updating usage dashboard to <b>instrument the decision she’d argued against</b> — accountability to data even after losing the argument.</span></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary><span class="fold-mark"></span>Stage 6 — Function-redesign &amp; the build axis</summary>
+      <div class="fold-body">
+        <div class="stage">
+          <span class="stage-idx">Stage 06</span>
+          <h3>Function redesign &amp; the automations</h3>
+          <p class="stage-cap">From practitioner to architect — fixing the system, and building the tools to close the chain herself.</p>
+          <div class="row"><span class="lab">Function redesign</span><span class="val">Diagnosed L&amp;D’s powerlessness as a <b>structural information asymmetry</b> (a COE forced to act on requests it can’t independently evaluate, then blamed for non-learning problems). Proposed a <b>knowledge hub</b> — a living map of how each function actually works (workflows, norms, assumptions, business contribution) — to give L&amp;D diagnostic independence (“this is an environment/system/reward gap, not a skill gap”), to counter tacit-knowledge loss, and to serve as the onboarding substrate Belongboard never had.</span></div>
+          <div class="row"><span class="lab">The build axis</span><span class="val">Five live systems on <b>AppScript</b> (data cleaning/updating) + <b>Looker</b> (visualization), used in production — Belongboard governance, the learning repository, a program feedback dashboard, the auto-updating O’Reilly usage tracker, and more. When she had the tools to close the chain herself, she did.</span></div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- PART 2 : THEORY BASE -->
+  <section class="part" id="theory">
+    <p class="part-num">Part 2</p>
+    <h2 class="part-h">The theory base</h2>
+    <p class="part-intro">The transferable claims the work produced. Each carries: the <b>concept</b> it connects to, the <b>failure mode</b> it guards against (red), the <b>principle working</b> (green), <b>likely follow-ups</b>, and the <b>nuance</b> — where it isn’t true (amber). Reason from these; the stories are illustrations.</p>
+
+    <!-- P1 -->
+    <div class="principle">
+      <div class="p-top"><span class="p-id">P·01</span></div>
+      <p class="p-statement">You cannot install a capability an organization does not believe it needs.</p>
+      <div class="block"><span class="lab neutral">Connects to</span><p><b>Adoption vs. compliance</b>; Kotter’s “guiding coalition”; the <b>Desire</b> gate in ADKAR; Ghoshal’s “smell of the place” — you change behavior by changing context, not by exhortation. Automation and enforcement produce compliance; only the people whose behavior must change, seeing why it matters <b>to them</b>, produce adoption.</p></div>
+      <div class="block"><span class="lab neutral">Where it was learned</span><p>Belongboard (elegant system, zero adoption, no coalition beyond sponsors) vs. the Analytics track and Appreciation Cards (behavior change engineered through owners with authority and removed friction).</p></div>
+      <div class="flag fail"><span class="lab fail">✕ Failure mode it guards against</span><p>Building for the sponsor who asked, not for the people who must change — then blaming the people when the beautiful thing dies.</p></div>
+      <div class="flag work"><span class="lab work">✓ The principle working</span><p>Appreciation Cards: legitimacy cascaded top-down and liability spread, so the behavior-owners adopted it rather than complied once.</p></div>
+      <div class="block"><span class="lab neutral">Likely follow-ups</span>
+        <ul class="followups">
+          <li>“So how would you have won the tech leads over?” — coalition-building, WIIFM, a pilot with one willing team.</li>
+          <li>“Isn’t some top-down mandate necessary?” — yes, to start; but mandate without buy-in decays the moment attention moves.</li>
+        </ul>
+      </div>
+      <div class="flag nuance"><span class="lab nuance">△ Nuance — where it isn’t true</span><p>In genuine crises or safety/compliance contexts, enforced compliance <b>is</b> the right first move — you buy time, then build belief behind it. The principle governs durable change, not emergency change.</p></div>
+    </div>
+
+    <!-- P2 -->
+    <div class="principle">
+      <div class="p-top"><span class="p-id">P·02</span></div>
+      <p class="p-statement">In a high-attrition, context-in-heads org, capability transfer is a relationship-and-systems problem, not a content problem.</p>
+      <div class="block"><span class="lab neutral">Connects to</span><p><b>Tacit vs. explicit knowledge</b> (Nonaka’s SECI — externalizing tacit knowledge into systems); <b>organizational memory</b>. Async content on a fast-moving domain is near-worthless; the network onboards people, and when the network churns, memory must live in systems.</p></div>
+      <div class="block"><span class="lab neutral">Where it was learned</span><p>Belongboard’s relationship-first design; the knowledge-hub proposal built explicitly to move context from heads to systems after two HRBPs + their manager left and took the tacit knowledge with them.</p></div>
+      <div class="flag fail"><span class="lab fail">✕ Failure mode</span><p>Answering “people don’t know X” with a course, when the real problem is that knowledge has no home and evaporates with every exit.</p></div>
+      <div class="flag work"><span class="lab work">✓ Working</span><p>The knowledge hub as organizational memory — diagnosis and onboarding both draw from one living map instead of from whoever hasn’t quit yet.</p></div>
+      <div class="block"><span class="lab neutral">Likely follow-ups</span>
+        <ul class="followups">
+          <li>“How do you keep a knowledge base from going stale?” — ownership per function, update triggers, make it the path of least resistance, not a chore.</li>
+        </ul>
+      </div>
+      <div class="flag nuance"><span class="lab nuance">△ Nuance</span><p>In a stable, low-attrition org with strong mentors, the relationship layer self-sustains and heavy documentation can be overhead. The principle bites hardest where churn is high.</p></div>
+    </div>
+
+    <!-- P3 -->
+    <div class="principle">
+      <div class="p-top"><span class="p-id">P·03</span></div>
+      <p class="p-statement">Respect the learner's time as the binding constraint — mode must match purpose, and friction is the enemy of adoption.</p>
+      <div class="block"><span class="lab neutral">Connects to</span><p><b>Andragogy</b> (adult learning — relevance, self-direction); <b>cognitive load</b>; <b>nudge / choice-architecture</b>. A 30-minute wasted session lowers the bar for every future intervention; low-friction, high-frequency touches beat high-friction set-pieces.</p></div>
+      <div class="block"><span class="lab neutral">Where it was learned</span><p>The failed “basic” product session (checked-out participants) → the redesign; Culture Marathon’s 3× low-friction weekly drip achieving organic pull; cascades rebuilt from a resented 3-hour deck into 30-minute experiential pieces.</p></div>
+      <div class="flag fail"><span class="lab fail">✕ Failure mode</span><p>Booking eight hours of scarce time and mismatching mode to purpose (lecturing what should be practiced) — so people check out and pre-judge the next thing.</p></div>
+      <div class="flag work"><span class="lab work">✓ Working</span><p>The 1-hour-theory / 7-hours-doing workshop; the weekly 30-second culture drip people actually sought out.</p></div>
+      <div class="block"><span class="lab neutral">Likely follow-ups</span>
+        <ul class="followups">
+          <li>“How do you know the drip worked and wasn’t just noise?” — organic pull (people asking who made it) + engagement signals; honest about what wasn’t measured.</li>
+        </ul>
+      </div>
+      <div class="flag nuance"><span class="lab nuance">△ Nuance</span><p>Some capability genuinely needs deep, uninterrupted immersion (a hard technical skill). “Respect their time” means <b>spend it on what needs synchronous depth</b>, not minimize it everywhere.</p></div>
+    </div>
+
+    <!-- P4 -->
+    <div class="principle">
+      <div class="p-top"><span class="p-id">P·04</span></div>
+      <p class="p-statement">Culture propagates by altitude: leaders author it, everyone else experiences it — so interventions must be band-differentiated.</p>
+      <div class="block"><span class="lab neutral">Connects to</span><p><b>Social learning theory</b> (Bandura — norms set by modeled behavior of high-status actors); <b>tone from the top</b>; <b>norm cascades</b>. Whatever leaders do becomes the norm; lower bands inherit culture, they don’t form it.</p></div>
+      <div class="block"><span class="lab neutral">Where it was learned</span><p>The Culture Cascades’ band-differentiated design; the leadership booklet built specifically for the norm-setting layer (everyday-conversation scenarios).</p></div>
+      <div class="flag fail"><span class="lab fail">✕ Failure mode</span><p>One-size-fits-all culture content — asking a junior IC to “drive culture” they have no authority to set, while leaders get the same generic deck.</p></div>
+      <div class="flag work"><span class="lab work">✓ Working</span><p>Leaders get a reflection tool for the moments that set norms; ICs get lived, experiential content pitched at how they actually encounter culture.</p></div>
+      <div class="block"><span class="lab neutral">Likely follow-ups</span>
+        <ul class="followups">
+          <li>“Doesn’t culture also rise bottom-up?” — yes; ICs shape micro-culture, but the org-level norm is disproportionately set by what leaders model and reward.</li>
+        </ul>
+      </div>
+      <div class="flag nuance"><span class="lab nuance">△ Nuance</span><p>In very flat or founder-led orgs the “bands” blur; the lever there is the few visible culture-carriers, not formal seniority.</p></div>
+    </div>
+
+    <!-- P5 -->
+    <div class="principle">
+      <div class="p-top"><span class="p-id">P·05</span></div>
+      <p class="p-statement">Behaviors only stick when people understand the human-level "why" — and discover it themselves.</p>
+      <div class="block"><span class="lab neutral">Connects to</span><p><b>Self-determination theory</b> (Deci &amp; Ryan — autonomy/competence/relatedness drive internalization); <b>constructivist learning</b> (people own what they discover); <b>intrinsic vs. extrinsic motivation</b>.</p></div>
+      <div class="block"><span class="lab neutral">Where it was learned</span><p>Culture Marathon 2.0 (moving from what → why — e.g. the evolutionary roots of defensiveness); IMPACT Hour making teams run their <b>own</b> root-cause analysis before the leader shares theirs.</p></div>
+      <div class="flag fail"><span class="lab fail">✕ Failure mode</span><p>Publishing the “correct” behaviors as rules and expecting compliance — people follow the letter, drop it the moment no one’s watching.</p></div>
+      <div class="flag work"><span class="lab work">✓ Working</span><p>IMPACT Hour: teams reach their own diagnosis first, so the conclusion is theirs to defend, not HR’s to enforce.</p></div>
+      <div class="block"><span class="lab neutral">Likely follow-ups</span>
+        <ul class="followups">
+          <li>“Isn’t self-discovery slow and hard to scale?” — yes; you scale the structure (the framework that guides discovery), not the answer.</li>
+        </ul>
+      </div>
+      <div class="flag nuance"><span class="lab nuance">△ Nuance</span><p>For pure procedural compliance (safety steps, legal), you don’t want “discovery” — you want the rule, clearly. Self-discovery is for judgment and behavior, not for procedure.</p></div>
+    </div>
+
+    <!-- P6 -->
+    <div class="principle">
+      <div class="p-top"><span class="p-id">P·06</span></div>
+      <p class="p-statement">The binding constraint on capability work is usually senior-stakeholder time and ownership — and no design manufactures either.</p>
+      <div class="block"><span class="lab neutral">Connects to</span><p><b>Theory of constraints</b> (fix the bottleneck, not the easy parts); <b>RACI / ownership design</b>; <b>execution leverage</b>. A self-governing process cannot substitute for an owner with authority.</p></div>
+      <div class="block"><span class="lab neutral">Where it was learned</span><p>Belongboard’s automation couldn’t replace an owner → on VRM/TL she insisted the senior HRBP be present; Appreciation Cards spread liability so ownership didn’t rest on one person; the Analytics head teaching personally.</p></div>
+      <div class="flag fail"><span class="lab fail">✕ Failure mode</span><p>Believing a clever enough system removes the need for an accountable owner. It never does; the system just fails quietly instead of loudly.</p></div>
+      <div class="flag work"><span class="lab work">✓ Working</span><p>Naming the true bottleneck (senior time) and designing ownership <b>into</b> the intervention rather than hoping it appears.</p></div>
+      <div class="block"><span class="lab neutral">Likely follow-ups</span>
+        <ul class="followups">
+          <li>“How do you get senior time you don’t control?” — you don’t manufacture it; you make ownership cheap, visible, and shared, and you tie it to something they already care about.</li>
+        </ul>
+      </div>
+      <div class="flag nuance"><span class="lab nuance">△ Nuance</span><p>Automation isn’t the enemy — it’s excellent for the parts that shouldn’t need a human. The error is using it to paper over an <b>ownership</b> gap, which is a different problem.</p></div>
+    </div>
+
+    <!-- P7 -->
+    <div class="principle">
+      <div class="p-top"><span class="p-id">P·07</span></div>
+      <p class="p-statement">Diagnose before you design — the presenting problem is often not the real one, and the fix is often not a learning fix.</p>
+      <div class="block"><span class="lab neutral">Connects to</span><p><b>Root-cause analysis</b>; the <b>performance-gap model</b> (Gilbert / Mager — is it skill, environment, incentive, or system?); <b>problem reframing</b>. Relocating the problem to its true owner is the highest-order move.</p></div>
+      <div class="block"><span class="lab neutral">Where it was learned</span><p>VRM → TL inversion (presenting: train the interns; real: build first-time-manager capability); the O’Reilly refusal (presenting: buy the tool; real: the environment punishes the behavior the tool requires); the Analytics redirect.</p></div>
+      <div class="flag fail"><span class="lab fail">✕ Failure mode</span><p>Accepting the request as stated (“run a stress-management session”) and solving the wrong problem efficiently.</p></div>
+      <div class="flag work"><span class="lab work">✓ Working</span><p>The anonymous survey that revealed the real problem was one level up — abusive first-time managers, not fragile interns.</p></div>
+      <div class="block"><span class="lab neutral">Likely follow-ups</span>
+        <ul class="followups">
+          <li>“How do you diagnose fast without over-analyzing?” — a light instrument (anonymous form, ~40 targeted interviews) aimed at the four gap-types; enough to reframe, not to boil the ocean.</li>
+          <li>“What if the leader insists on their framing?” — surface the data, let it argue; the O’Reilly conversation is the example.</li>
+        </ul>
+      </div>
+      <div class="flag nuance"><span class="lab nuance">△ Nuance</span><p>Diagnosis can become an excuse to never ship. Time-box it. The goal is a <b>correct enough</b> reframe to act, not certainty.</p></div>
+    </div>
+
+    <!-- P8 -->
+    <div class="principle">
+      <div class="p-top"><span class="p-id">P·08</span></div>
+      <p class="p-statement">Surface ground truth even when the channel doesn't exist yet — and instrument decisions so reality shows itself.</p>
+      <div class="block"><span class="lab neutral">Connects to</span><p><b>Psychological safety</b> (Edmondson — truth needs a safe channel); <b>voice vs. silence</b>; <b>data-driven decision-making / instrumentation</b>.</p></div>
+      <div class="block"><span class="lab neutral">Where it was learned</span><p>The anonymous survey in an anti-anonymity org (surfaced abuse → CEO); the auto-updating O’Reilly usage dashboard built to reveal whether a decision she’d argued against actually worked.</p></div>
+      <div class="flag fail"><span class="lab fail">✕ Failure mode</span><p>Assuming the absence of complaints means the absence of problems, when the real issue is the absence of a safe way to raise them.</p></div>
+      <div class="flag work"><span class="lab work">✓ Working</span><p>Engineering anonymity into a culture that forbade it — the truth arrived because the channel finally existed.</p></div>
+      <div class="block"><span class="lab neutral">Likely follow-ups</span>
+        <ul class="followups">
+          <li>“Wasn’t going around the norm risky?” — yes; framed as designing a legitimate channel for truth, tied to a real need, not as rule-breaking.</li>
+        </ul>
+      </div>
+      <div class="flag nuance"><span class="lab nuance">△ Handle with care in interviews</span><p>Emphasize <b>designing the channel</b>, never the sensitive content you heard (e.g. “50% are leaving”). The lesson is about how information flows, not gossip. Repeating confidences reads as overstepping.</p></div>
+    </div>
+
+    <!-- P9 -->
+    <div class="principle">
+      <div class="p-top"><span class="p-id">P·09</span></div>
+      <p class="p-statement">Read organizational readiness before you ship — sometimes the mature move is to withhold.</p>
+      <div class="block"><span class="lab neutral">Connects to</span><p><b>Change readiness</b>; <b>timing / sequencing</b> in change management; judgment over craft. The pedagogically-correct artifact can still be the wrong thing to release <b>now</b>.</p></div>
+      <div class="block"><span class="lab neutral">Where it was learned</span><p>Holding the Culture-is-Communication booklet because the org context wasn’t ready — the precise judgment whose absence killed Belongboard, now operating as reflex.</p></div>
+      <div class="flag fail"><span class="lab fail">✕ Failure mode</span><p>Shipping the elegant thing on schedule into an org that can’t receive it — the original Belongboard mistake.</p></div>
+      <div class="flag work"><span class="lab work">✓ Working</span><p>A finished, good artifact deliberately held — because the read was “right thing, wrong moment.”</p></div>
+      <div class="block"><span class="lab neutral">Likely follow-ups</span>
+        <ul class="followups">
+          <li>“How do you know readiness vs. just avoiding a hard launch?” — name the specific blockers (attention, sponsorship, competing merger priorities), not a vague feeling.</li>
+        </ul>
+      </div>
+      <div class="flag nuance"><span class="lab nuance">△ Nuance</span><p>“Not ready” can become permanent procrastination. Withholding is mature only if paired with <b>what has to become true</b> to ship — otherwise it’s just avoidance.</p></div>
+    </div>
+
+    <!-- P10 -->
+    <div class="principle">
+      <div class="p-top"><span class="p-id">P·10</span></div>
+      <p class="p-statement">Structure determines influence: know where your function sits, and design for the leverage you actually have.</p>
+      <div class="block"><span class="lab neutral">Connects to</span><p><b>COE vs. business-partner</b> operating models; the <b>Ulrich HR model</b>; <b>organizational design</b>. A COE that designs and hands off has no execution leverage — that’s a structural fact, not a personal failing.</p></div>
+      <div class="block"><span class="lab neutral">Where it was learned</span><p>The realization that “COEs create, HRBPs execute” explained why chains didn’t complete; the knowledge-hub proposal as an attempt to give the function diagnostic power; the resulting decision to seek a role closer to execution/ownership.</p></div>
+      <div class="flag fail"><span class="lab fail">✕ Failure mode</span><p>Taking personal blame for outcomes your structural position gave you no lever to control.</p></div>
+      <div class="flag work"><span class="lab work">✓ Working</span><p>Using the constraint as a targeting criterion — choosing a next role with the execution leverage the last one lacked.</p></div>
+      <div class="block"><span class="lab neutral">Likely follow-ups</span>
+        <ul class="followups">
+          <li>“So what role do you want?” — one closer to ownership, in an org mature enough to complete the chain and serious about measurement.</li>
+        </ul>
+      </div>
+      <div class="flag nuance"><span class="lab nuance">△ Handle with care</span><p>This must read as <b>structural insight</b>, never as “the org failed me.” Pair with owned responsibility and the one chain that <b>did</b> complete (VRM/TL). Gratitude, not grievance.</p></div>
+    </div>
+  </section>
+
+  <!-- PART 3 : SELF ASSESSMENT -->
+  <section class="part" id="self">
+    <p class="part-num">Part 3</p>
+    <h2 class="part-h">Honest self-assessment</h2>
+    <p class="part-intro">The single most important interview skill for this profile: holding <b>two true ratings at once</b> without collapsing them. Stating the gap yourself is what earns the right to claim the strengths.</p>
+
+    <div class="scale"><span class="n">5/5</span><h4>Against the mandate — what was asked</h4><p>Consistently operated several levels above the brief: trackers → governance systems, do’s-and-don’ts → a leadership instrument, a drive link → a CEO-reaching diagnostic.</p></div>
+    <div class="scale"><span class="n mid">~3.5</span><h4>Against demonstrated, measured outcome</h4><p>Thinking consistently outran measured results. One completed chain with observable change (VRM/TL); forensically-explained failures; live automations — but a high design-to-proven-impact ratio. This is the honest number, and sitting with it calmly <b>is</b> the maturity signal.</p></div>
+    <div class="scale"><span class="n">5/5</span><h4>Against potential / rate of learning</h4><p>The depth of organizational understanding metabolized in ~8–15 months is the real headline. This early, <b>slope matters more than position.</b></p></div>
+
+    <div class="subhead" style="margin-top:1.4rem;">Ownership boundaries — never overclaim</div>
+    <div class="boundary"><b>Belongboard:</b> owned diagnosis + design + early execution + automation. Did <b>not</b> achieve adoption; no cohort completed it. Never say “designed and piloted.”</div>
+    <div class="boundary"><b>Automations:</b> designed and built with AI-assisted implementation. Fair to say “designed and built”; honest framing is <b>“a non-technical person who builds functional data systems,”</b> not “engineer/analyst.”</div>
+    <div class="boundary"><b>Quotes:</b> the CHRO line is a <b>reliability</b> signal; the VP “advanced orgs” line is a <b>ceiling</b> signal; the Belongboard feedback was sentiment (“comprehensive”), not an attributable measured result.</div>
+    <div class="boundary"><b>Impact numbers:</b> currently thin. Firm up first — VRM/TL observable change, Appreciation-Card adoption, Marathon engagement, O’Reilly usage — where real metrics most likely exist and attach to a complete arc.</div>
+
+    <div class="subhead" style="margin-top:1.4rem;">The two framings that make or break the narrative</div>
+    <div class="framing"><p><b>“Too advanced for the org” — handle with care.</b> Trap: it’s identical, in words, to what underperformers say. Antidote: <b>always pair it</b> with owned responsibility (“I designed the correct plan before mapping the operating reality”) and the proof case (VRM/TL ran and worked when the org allowed it). Ownership + proof converts an excuse into a demonstrated fact.</p></div>
+    <div class="framing"><p><b>Posture: gratitude, not grievance.</b> Same facts, two readings. “The org wasted my talent” = bitter. “This place taught me an MBA’s worth of organizational reality in 15 months; I’ve learned what I needed and I’m ready for an environment that can complete the chain” = seasoned. Always the second.</p></div>
+  </section>
+
+  <!-- PART 4 : FAST RECALL -->
+  <section class="part" id="recall">
+    <p class="part-num">Part 4</p>
+    <h2 class="part-h">Fast recall</h2>
+    <p class="part-intro">When a question lands, route it: name the underlying principle, then reach for the story that proves it. This is how to answer things you didn’t rehearse.</p>
+
+    <div class="qa"><div class="q"><span class="mark">Q</span><span>Tell me about a time a project failed.</span></div><div class="meta"><p class="r"><b>Principle</b> P1 (adoption ≠ compliance) + P6 (ownership constraint)</p><p class="r"><b>Story</b> Belongboard — targeted sponsors, not the behavior-owners; no design manufactures senior time. What I changed next.</p></div></div>
+    <div class="qa"><div class="q"><span class="mark">Q</span><span>Tell me about solving a hard / ambiguous problem.</span></div><div class="meta"><p class="r"><b>Principle</b> P7 (diagnose before design; reframe)</p><p class="r"><b>Story</b> VRM → TL inversion, or O’Reilly. Lead with the reframe.</p></div></div>
+    <div class="qa"><div class="q"><span class="mark">Q</span><span>Tell me about disagreeing with someone senior.</span></div><div class="meta"><p class="r"><b>Principle</b> P8 (surface truth) + backbone</p><p class="r"><b>Story</b> The CTO / ₹12L O’Reilly decision — refused to execute blind, ran 40 interviews, challenged the premise, still instrumented the outcome.</p></div></div>
+    <div class="qa"><div class="q"><span class="mark">Q</span><span>How do you drive behavior / culture change?</span></div><div class="meta"><p class="r"><b>Principle</b> P4 (band-differentiation) + P5 (the why, self-discovery)</p><p class="r"><b>Story</b> The culture system as a whole; IMPACT Hour (teams diagnose themselves); Marathon 2.0 (what → why).</p></div></div>
+    <div class="qa"><div class="q"><span class="mark">Q</span><span>How do you make learning stick / design good L&amp;D?</span></div><div class="meta"><p class="r"><b>Principle</b> P3 (learner’s time; mode-matches-purpose)</p><p class="r"><b>Story</b> The failed basic session → redesign; the 3-hour deck → experiential cascades; ELEVATE’s state-check-before-scenario design.</p></div></div>
+    <div class="qa"><div class="q"><span class="mark">Q</span><span>What's your biggest weakness?</span></div><div class="meta"><p class="r"><b>Principle</b> Self-honesty (the ~3.5 on measured outcome)</p><p class="r"><b>Story</b> Thinking has outrun measured impact; here’s how I’m now instrumenting everything (the O’Reilly dashboard as the turn).</p></div></div>
+    <div class="qa"><div class="q"><span class="mark">Q</span><span>Why are you leaving? What role do you want?</span></div><div class="meta"><p class="r"><b>Principle</b> P10 (structure determines influence)</p><p class="r"><b>Story</b> COE design-and-hand-off gave no execution leverage; I want a role closer to ownership, in an org mature enough to complete the chain. Gratitude, not grievance.</p></div></div>
+    <div class="qa"><div class="q"><span class="mark">Q</span><span>Why hire someone with only 15 months?</span></div><div class="meta"><p class="r"><b>Principle</b> Slope</p><p class="r"><b>Story</b> Rate of learning — an MBA’s worth of org reality in ~8–15 months; cross-functional referrals (incl. tech) as external proof.</p></div></div>
+    <div class="qa"><div class="q"><span class="mark">Q</span><span>Tell me about going beyond scope.</span></div><div class="meta"><p class="r"><b>Principle</b> P9 (readiness) + the self-initiated OD system</p><p class="r"><b>Story</b> The booklet I built instead of the do’s-and-don’ts — and chose to withhold; Culture Marathon (my idea); the knowledge-hub proposal.</p></div></div>
+    <div class="qa"><div class="q"><span class="mark">Q</span><span>Are you technical / can you work with data?</span></div><div class="meta"><p class="r"><b>Principle</b> The build axis</p><p class="r"><b>Story</b> Five live AppScript + Looker systems in production; framed as a non-technical person who builds to close her own chains.</p></div></div>
+
+    <div class="subhead" style="margin-top:1.5rem;">Two worked answers (STAR) — the shape to copy</div>
+
+    <div class="star">
+      <span class="tag">Worked answer · disagreeing with authority</span>
+      <h4>The ₹12L platform I was told to buy</h4>
+      <p class="step"><b>Situation</b> Our CTO directed me to purchase a ₹12-lakh learning-platform license immediately, calling it the industry standard.</p>
+      <p class="step"><b>Task</b> My name was on the spend. Before committing it, I needed to be sure it would actually be used — a prior two-month trial had failed as “too book-heavy.”</p>
+      <p class="step"><b>Action</b> Instead of processing it, I interviewed 30–40 engineers across levels to learn how they actually build skill. Juniors patched via AI and had no time for depth; seniors already self-served — so a book-heavy platform served neither. I mapped that to a KPI change he was planning (forcing AI use plus 3–4× output <em>while</em> learning) and predicted it would fail, then spent ~90 minutes walking him through the evidence. When he held his position, I built an auto-updating usage dashboard so the decision would be accountable to data either way.</p>
+      <p class="step"><b>Result</b> We landed on a narrower, honest goal — provide it for those who choose to use it, don’t force it. And I’d instrumented usage so the org could see the truth. <em>[Insert the usage number once confirmed.]</em></p>
+    </div>
+
+    <div class="star">
+      <span class="tag">Worked answer · reframing a problem</span>
+      <h4>“Train the stressed interns” — which wasn’t the problem</h4>
+      <p class="step"><b>Situation</b> An HRBP asked me for content to run stress-management training for a new Virtual Relationship Manager team — mostly interns and first-jobbers said to be struggling.</p>
+      <p class="step"><b>Task</b> After several failed programs, I wouldn’t run anything without understanding the real driver of the stress.</p>
+      <p class="step"><b>Action</b> I ran an anonymous survey — the first the company had ever allowed — to get past a fear-based, no-anonymity culture. It surfaced documented incidents of abusive treatment from first-time team leads, which escalated to the CEO. The real gap wasn’t fragile interns; it was managers promoted for individual excellence with no management capability. I redesigned the program around them — early-career psychology, and reframing a manager’s job from out-performing the team to growing it.</p>
+      <p class="step"><b>Result</b> It ran with a real cohort and produced an observable change. <em>[Insert the specific change — leave rate / complaints / retention — once confirmed.]</em></p>
+    </div>
+
+    <div class="identity">
+      <p class="lab">One-line identity — carry into every room</p>
+      <p>“I’m an organizational-capability thinker who learned — expensively and for real — that you can’t push capability onto an org; you design it into how the org already works. I build the systems and the pedagogy to do it, and I’ve learned to read whether the org is ready.”</p>
+    </div>
+  </section>
+
+  <!-- PART 5 : GLOSSARY -->
+  <section class="part" id="glossary">
+    <p class="part-num">Part 5</p>
+    <h2 class="part-h">Concepts — one line each</h2>
+    <p class="part-intro">Every framework this document names, in a sentence you can actually say out loud. Rule: never name-drop one you can’t explain simply — a shallow reference does more damage than none.</p>
+
+    <div class="gloss"><span class="term">Adoption vs. compliance.</span><p>Compliance is doing it because you have to; adoption is doing it because you see why it helps. Durable change needs the second.</p></div>
+    <div class="gloss"><span class="term">Kotter’s guiding coalition.</span> <span class="who">John Kotter</span><p>Change sticks when a credible group of the right people actively backs it — not just a single sponsor at the top.</p></div>
+    <div class="gloss"><span class="term">ADKAR.</span> <span class="who">Prosci</span><p>Individual change runs through Awareness → Desire → Knowledge → Ability → Reinforcement. Most failures stall at <em>Desire</em> — people know how but don’t want to.</p></div>
+    <div class="gloss"><span class="term">“Smell of the place.”</span> <span class="who">Sumantra Ghoshal</span><p>Behavior is shaped by the context leaders create, not by exhortation — change the air people breathe, and behavior follows.</p></div>
+    <div class="gloss"><span class="term">Tacit vs. explicit knowledge / SECI.</span> <span class="who">Nonaka &amp; Takeuchi</span><p>Tacit knowledge lives in people’s heads; explicit is written down. SECI is the cycle of converting one to the other — the point is to externalize tacit knowledge into systems before it walks out the door.</p></div>
+    <div class="gloss"><span class="term">Organizational memory.</span><p>What the org “knows” independent of any individual. High attrition erodes it unless it’s captured in systems.</p></div>
+    <div class="gloss"><span class="term">Andragogy.</span> <span class="who">Malcolm Knowles</span><p>Adults learn differently from children — they need relevance, self-direction, and a reason that connects to their real work.</p></div>
+    <div class="gloss"><span class="term">Cognitive load.</span><p>Working memory is limited; overload it and nothing sticks. Good design strips everything that doesn’t serve the learning.</p></div>
+    <div class="gloss"><span class="term">Nudge / choice architecture.</span> <span class="who">Thaler &amp; Sunstein</span><p>How you arrange choices changes behavior without removing freedom — reduce friction on the good path and people take it.</p></div>
+    <div class="gloss"><span class="term">Social learning theory.</span> <span class="who">Albert Bandura</span><p>People learn behavior by watching high-status others and copying what gets rewarded — so what leaders model becomes the norm.</p></div>
+    <div class="gloss"><span class="term">Self-determination theory.</span> <span class="who">Deci &amp; Ryan</span><p>Lasting motivation comes from autonomy, competence, and relatedness. Internalized behavior beats externally-imposed behavior.</p></div>
+    <div class="gloss"><span class="term">Constructivism.</span><p>People retain and own what they work out for themselves far more than what they’re told.</p></div>
+    <div class="gloss"><span class="term">Theory of constraints.</span> <span class="who">Eliyahu Goldratt</span><p>A system’s output is capped by its single biggest bottleneck; improving anything else is wasted effort until you fix that.</p></div>
+    <div class="gloss"><span class="term">RACI.</span><p>For any task, who’s Responsible, Accountable, Consulted, Informed. Clarifies the one thing most initiatives lack — a clear owner.</p></div>
+    <div class="gloss"><span class="term">Performance-gap model.</span> <span class="who">Gilbert / Mager</span><p>Before assuming a skills gap, ask if the real problem is environment, incentives, or systems — most “training needs” aren’t.</p></div>
+    <div class="gloss"><span class="term">Psychological safety.</span> <span class="who">Amy Edmondson</span><p>People speak up honestly only when they believe they won’t be punished for it — truth needs a safe channel to travel through.</p></div>
+    <div class="gloss"><span class="term">Change readiness.</span><p>Whether an org has the attention, sponsorship, and slack to absorb a change right now — timing can matter more than the design.</p></div>
+    <div class="gloss"><span class="term">COE vs. HRBP / the Ulrich model.</span> <span class="who">Dave Ulrich</span><p>Modern HR splits into Centres of Excellence (design specialists), Business Partners (embedded, execution-facing), and shared services. The COE designs; the HRBP owns the relationship and the delivery.</p></div>
+
+    <p class="note" style="margin-top:1.3rem;">Reminder to self: these are prompts for a real answer, not lines to recite. If asked to go deeper on any one, connect it back to a concrete thing you did — that’s where you’re strongest.</p>
+  </section>
+
+  <p class="foot">End of field notes · reason from the principles</p>
+
+</main>
+</body>
+</html>
