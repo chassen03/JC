@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Vocabulary — Strategy, Structure, Systems &amp; the Rest</title>
+<style>
+  :root{
+    --paper:#FAFAF8; --panel:#FFFFFF; --panel-2:#F0F0EC; --tint:#F4F5F2;
+    --ink:#12141A; --ink-soft:#383C45; --muted:#61656F; --faint:#8E929B;
+    --line:#E2E2DC; --line-2:#CCCCC4;
+    --petrol:#1F5561; --petrol-soft:#E6EEF0;
+    --clay:#9C4A32; --clay-soft:#F6EAE5;
+    --olive:#5A6321; --olive-soft:#F0F1E2;
+    --plum:#6B3A5B; --plum-soft:#F2EAEF;
+    --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+    --mono:"SF Mono","JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+    --wrap:45rem;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1.68;padding-bottom:5rem;}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+
+  header.bar{position:sticky;top:0;z-index:60;background:rgba(250,250,248,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+  .bar-inner{max-width:var(--wrap);margin:0 auto;padding:.62rem 1.15rem;display:flex;gap:.55rem;align-items:baseline;flex-wrap:wrap;}
+  .bar-t{font-family:var(--mono);font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;font-weight:700;}
+  .bar-s{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);}
+  nav.chips{max-width:var(--wrap);margin:0 auto;padding:.42rem 0 .3rem;display:flex;gap:.38rem;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  nav.chips::-webkit-scrollbar{display:none;}
+  nav.chips a{flex:0 0 auto;text-decoration:none;font-family:var(--mono);font-size:.63rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);background:var(--panel);border:1px solid var(--line-2);border-radius:999px;padding:.36rem .74rem;white-space:nowrap;}
+  nav.chips a:first-child{margin-left:1.15rem;} nav.chips a:last-child{margin-right:1.15rem;}
+  nav.chips a:active{background:var(--ink);color:var(--paper);}
+
+  main{max-width:var(--wrap);margin:0 auto;padding:0 1.15rem;}
+
+  .cover{padding:2.4rem 0 1.3rem;border-bottom:2px solid var(--petrol);}
+  .eyebrow{font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--clay);font-weight:700;margin:0 0 .6rem;}
+  h1{font-size:2.25rem;line-height:1.08;margin:0 0 .45rem;font-weight:700;letter-spacing:-.015em;}
+  .lede{font-size:1.06rem;color:var(--ink-soft);font-style:italic;margin:.2rem 0 1rem;line-height:1.5;}
+  .why{margin-top:1.25rem;padding:1rem 1.1rem;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--petrol);border-radius:5px;}
+  .why p{margin:0 0 .55rem;font-size:.96rem;color:var(--ink-soft);} .why p:last-child{margin-bottom:0;} .why b{color:var(--ink);}
+
+  .part{margin:2.5rem 0 0;}
+  .pnum{font-family:var(--mono);font-size:.67rem;letter-spacing:.16em;text-transform:uppercase;color:var(--clay);font-weight:700;}
+  h2{font-size:1.5rem;line-height:1.16;margin:.25rem 0 .55rem;font-weight:700;letter-spacing:-.01em;}
+  .pintro{font-size:1rem;color:var(--ink-soft);margin:0 0 1.1rem;}
+  h3{font-size:1.14rem;margin:1.4rem 0 .45rem;font-weight:700;line-height:1.28;}
+  p.b{margin:0 0 .9rem;color:var(--ink-soft);} p.b b{color:var(--ink);}
+
+  /* cascade stack */
+  .stack{margin:1.1rem 0 1.3rem;}
+  .layer{border-radius:7px;padding:.8rem .95rem;margin-bottom:.4rem;border:1px solid var(--line-2);position:relative;}
+  .layer .ln{font-family:var(--mono);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;}
+  .layer h4{margin:.1rem 0 .15rem;font-size:1.03rem;font-weight:700;}
+  .layer p{margin:0;font-size:.88rem;color:var(--ink-soft);line-height:1.5;}
+  .layer.l1{background:var(--petrol-soft);border-color:#c7dade;} .layer.l1 .ln{color:var(--petrol);}
+  .layer.l2{background:var(--panel);} .layer.l2 .ln{color:var(--muted);}
+  .layer.l3{background:var(--panel);} .layer.l3 .ln{color:var(--muted);}
+  .layer.l4{background:var(--olive-soft);border-color:#d9dcbf;} .layer.l4 .ln{color:var(--olive);}
+  .layer.l5{background:var(--plum-soft);border-color:#e0cdd8;} .layer.l5 .ln{color:var(--plum);}
+  .arrow{text-align:center;font-family:var(--mono);color:var(--faint);font-size:.85rem;margin:.05rem 0 .35rem;}
+
+  /* term cards */
+  .term{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1.05rem 1.05rem 1.15rem;margin:0 0 1rem;}
+  .term .tn{font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--clay);font-weight:700;}
+  .term h4{margin:.15rem 0 .5rem;font-size:1.22rem;font-weight:700;line-height:1.25;}
+  .rw{margin:.55rem 0;}
+  .rw .lab{font-family:var(--mono);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;display:block;margin-bottom:.14rem;}
+  .rw.def .lab{color:var(--petrol);}
+  .rw.not .lab{color:var(--clay);}
+  .rw.test .lab{color:var(--olive);}
+  .rw.ex .lab{color:var(--muted);}
+  .rw p{margin:0;font-size:.94rem;color:var(--ink-soft);line-height:1.6;} .rw p b{color:var(--ink);}
+  .rw.def p{background:var(--petrol-soft);padding:.55rem .7rem;border-radius:5px;}
+  .rw.not p{background:var(--clay-soft);padding:.55rem .7rem;border-radius:5px;}
+  .rw.test p{font-style:italic;}
+
+  /* confusion pairs */
+  .pair{border:1px solid var(--line);border-radius:9px;margin:0 0 .75rem;overflow:hidden;background:var(--panel);}
+  .pair .ph{padding:.7rem .95rem;background:var(--panel-2);font-weight:700;font-size:.98rem;border-bottom:1px solid var(--line);}
+  .pair .pb{padding:.8rem .95rem;}
+  .pair .pb p{margin:0 0 .45rem;font-size:.92rem;color:var(--ink-soft);line-height:1.55;} .pair .pb p:last-child{margin-bottom:0;}
+  .pair .pb b{color:var(--ink);}
+  .pair .cut{margin-top:.5rem;padding:.5rem .65rem;background:var(--olive-soft);border-radius:5px;font-size:.89rem;color:var(--ink-soft);}
+  .pair .cut b{color:var(--olive);}
+
+  /* 7S */
+  .sevens{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.9rem 0 1.1rem;}
+  .s{border:1px solid var(--line-2);border-radius:7px;padding:.7rem .8rem;background:var(--panel);}
+  .s .sk{font-family:var(--mono);font-size:.56rem;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--faint);}
+  .s h5{margin:.12rem 0 .18rem;font-size:.96rem;font-weight:700;}
+  .s p{margin:0;font-size:.84rem;color:var(--ink-soft);line-height:1.45;}
+  .s.hard{background:var(--petrol-soft);border-color:#c7dade;} .s.hard .sk{color:var(--petrol);}
+  .s.soft{background:var(--plum-soft);border-color:#e0cdd8;} .s.soft .sk{color:var(--plum);}
+  @media (max-width:430px){.sevens{grid-template-columns:1fr;}}
+
+  .big{background:var(--ink);color:var(--paper);border-radius:9px;padding:1.05rem 1.1rem;margin:1.1rem 0;}
+  .big .l{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:#A8BEC3;font-weight:700;margin-bottom:.45rem;}
+  .big p{margin:0 0 .55rem;font-size:.97rem;line-height:1.6;color:#DDDEDA;} .big p:last-child{margin-bottom:0;}
+  .big b{color:#FFF;}
+
+  .diagbox{background:var(--olive-soft);border:1px solid #d9dcbf;border-radius:9px;padding:1rem 1.1rem;margin:1.1rem 0;}
+  .diagbox .l{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--olive);font-weight:700;margin-bottom:.4rem;}
+  .diagbox ol{margin:.3rem 0;padding-left:1.2rem;}
+  .diagbox li{font-size:.93rem;color:var(--ink-soft);margin:.35rem 0;} .diagbox li b{color:var(--ink);}
+
+  .kicker{margin-top:2.1rem;padding:1.3rem 1.2rem;background:var(--panel-2);border:1px solid var(--line-2);border-radius:9px;}
+  .kicker .l{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--clay);font-weight:700;margin-bottom:.4rem;}
+  .kicker p{margin:0;font-size:1.02rem;line-height:1.55;font-style:italic;color:var(--ink);}
+
+  .foot{text-align:center;margin:2rem 0 0;font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);}
+  @media (max-width:420px){h1{font-size:1.85rem;}h2{font-size:1.3rem;}body{font-size:17px;}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-inner">
+    <span class="bar-t">The Vocabulary</span>
+    <span class="bar-s">Org-design terms, precisely</span>
+  </div>
+  <nav class="chips" aria-label="Sections">
+    <a href="#cascade">The cascade</a>
+    <a href="#terms">The terms</a>
+    <a href="#confusions">Confusions</a>
+    <a href="#sevens">The 7S map</a>
+    <a href="#congruence">Congruence</a>
+    <a href="#use">Diagnostic use</a>
+  </nav>
+</header>
+
+<main>
+
+  <section class="cover">
+    <p class="eyebrow">Conceptual Reference · Foundations</p>
+    <h1>Strategy, structure, systems — and the rest</h1>
+    <p class="lede">What these words actually mean, what they are commonly confused with, and how they fit together into one picture.</p>
+    <div class="why">
+      <p><b>Why precision here pays.</b> Almost everyone uses these words loosely — “strategy” for any goal, “systems” for any software, “culture” for any mood. Using them <b>exactly</b> is one of the fastest credibility signals available in a senior conversation, because it demonstrates you can see an organisation as a set of distinct, designable parts rather than an undifferentiated blob.</p>
+      <p>It also has a practical payoff: <b>most organisational problems are misdiagnosed by being placed on the wrong layer.</b> If you can name the layer correctly, you’re already ahead of the room.</p>
+    </div>
+  </section>
+
+  <!-- CASCADE -->
+  <section class="part" id="cascade">
+    <p class="pnum">Part 1</p>
+    <h2>The picture — how they stack</h2>
+    <p class="pintro">Start with the shape, then the definitions. Each layer <b>serves the one above it</b> and <b>constrains the one below</b>. Read it top to bottom as a chain of “therefore.”</p>
+
+    <div class="stack">
+      <div class="layer l1">
+        <span class="ln">Layer 1 · The choice</span>
+        <h4>Strategy</h4>
+        <p>Where we compete and how we intend to win. A set of choices that rules other options out.</p>
+      </div>
+      <div class="arrow">↓ therefore</div>
+      <div class="layer l2">
+        <span class="ln">Layer 2 · The configuration</span>
+        <h4>Operating model</h4>
+        <p>How the organisation is arranged to deliver that strategy — what work is done, where, by whom, through what governance.</p>
+      </div>
+      <div class="arrow">↓ which is built from</div>
+      <div class="layer l3">
+        <span class="ln">Layer 3 · The machinery</span>
+        <h4>Structure · Systems · Processes</h4>
+        <p><b>Structure</b> = who is grouped with whom and who decides. <b>Systems</b> = the standing mechanisms that make things happen repeatedly. <b>Processes</b> = the specific sequences of work.</p>
+      </div>
+      <div class="arrow">↓ operated by</div>
+      <div class="layer l4">
+        <span class="ln">Layer 4 · The human input</span>
+        <h4>People · Skills · Capability</h4>
+        <p><b>Skills</b> sit in individuals. <b>Capability</b> is what the organisation can do reliably, regardless of who is present.</p>
+      </div>
+      <div class="arrow">↓ all of it shaped and constrained by</div>
+      <div class="layer l5">
+        <span class="ln">Layer 5 · The invisible layer</span>
+        <h4>Culture</h4>
+        <p>The shared assumptions about how things really work here — formed by what actually gets rewarded, tolerated and modelled. It surrounds every layer above and can silently defeat any of them.</p>
+      </div>
+    </div>
+
+    <p class="b"><b>The one-sentence version:</b> strategy decides <em>what we’re trying to win at</em>; the operating model decides <em>how we’re arranged to do it</em>; structure, systems and processes are <em>the machinery</em>; people and capability are <em>who operates it</em>; and culture is <em>what people actually do when no one is watching</em>.</p>
+  </section>
+
+  <!-- TERMS -->
+  <section class="part" id="terms">
+    <p class="pnum">Part 2</p>
+    <h2>The terms, defined properly</h2>
+    <p class="pintro">Each one: the definition, what it gets confused with, a test you can apply, and a concrete example.</p>
+
+    <div class="term">
+      <p class="tn">Term 01</p>
+      <h4>Strategy</h4>
+      <div class="rw def"><span class="lab">Definition</span><p>A coherent set of <b>choices</b> about where to compete and how to win — choices that deliberately <b>rule out other options</b>. Its purpose is to create an advantage that is hard to copy.</p></div>
+      <div class="rw not"><span class="lab">Not to be confused with</span><p><b>A goal</b> (“become the market leader”) — that’s an outcome you want, not a route. <b>A plan</b> (“open 40 branches by March”) — that’s a sequence of actions, which can exist with no strategic logic at all. <b>An aspiration</b> (“be the most customer-centric insurer”) — that’s an intention. Strategy is the <em>logic of advantage</em>, not the ambition.</p></div>
+      <div class="rw test"><span class="lab">The test</span><p>Does it involve a real trade-off — something you are choosing <b>not</b> to do, or a customer you are choosing <b>not</b> to serve? If a competitor could adopt your entire “strategy” without giving anything up, it isn’t one.</p></div>
+      <div class="rw ex"><span class="lab">Example</span><p>“We win by being the platform agents prefer, so we invest in agent tooling and relationships rather than direct-to-consumer brand spend” is a strategy — it forecloses something. “We want to grow 40%” is a target.</p></div>
+    </div>
+
+    <div class="term">
+      <p class="tn">Term 02</p>
+      <h4>Operating model</h4>
+      <div class="rw def"><span class="lab">Definition</span><p>The <b>bridge between strategy and daily work</b>. How the organisation is configured to deliver: what activities it performs, which are in-house versus outsourced, where they sit, how they connect, and how they are governed. Often described through people, process, technology, data and governance.</p></div>
+      <div class="rw not"><span class="lab">Not to be confused with</span><p><b>Business model</b> — that’s how you make money (who pays, for what, at what margin). The operating model is how you <em>are organised to deliver</em> it. A company can keep its business model and completely rebuild its operating model.</p></div>
+      <div class="rw test"><span class="lab">The test</span><p>Could a new joiner read it and understand where work happens and who decides what? An operating model answers “how does this place actually run?”</p></div>
+      <div class="rw ex"><span class="lab">Example</span><p>Choosing that underwriting sits centrally while sales is regional, that HR runs as centres of expertise plus embedded partners, and that pricing decisions need central sign-off — that’s operating-model design.</p></div>
+    </div>
+
+    <div class="term">
+      <p class="tn">Term 03</p>
+      <h4>Structure</h4>
+      <div class="rw def"><span class="lab">Definition</span><p>How the organisation is <b>divided and coordinated</b>: how people are grouped (by function, product, geography, customer), who reports to whom, how many layers, how wide each span, and — the part most people forget — <b>who holds which decision rights</b>.</p></div>
+      <div class="rw not"><span class="lab">Not to be confused with</span><p><b>The org chart.</b> The chart is a picture of reporting lines only. Structure includes decision rights, accountability and coordination mechanisms, most of which never appear on a chart. Two companies with identical charts can be structurally very different.</p></div>
+      <div class="rw test"><span class="lab">The test</span><p>Ask “who can approve this without asking anyone?” If nobody can answer confidently, you have a structural problem — regardless of how clean the chart looks.</p></div>
+      <div class="rw ex"><span class="lab">Example</span><p>Grouping engineers into product-aligned pods rather than a single technology function is a structural choice. It changes what information flows where and who owns the outcome.</p></div>
+    </div>
+
+    <div class="term">
+      <p class="tn">Term 04</p>
+      <h4>Systems</h4>
+      <div class="rw def"><span class="lab">Definition</span><p>The <b>standing mechanisms that make things happen repeatedly and predictably without someone pushing each time</b>. Planning and budgeting cycles, performance management, reward mechanisms, information flows, hiring pipelines, reporting rhythms, escalation routes.</p></div>
+      <div class="rw not"><span class="lab">Not to be confused with</span><p><b>Software.</b> An HRIS is a tool that <em>supports</em> a system; it isn’t the system. Also not the same as <b>process</b> — see the pair below. A system is a designed <em>loop</em>: it has a trigger, an action, a record and a consequence.</p></div>
+      <div class="rw test"><span class="lab">The test</span><p><b>If you stopped chasing it, would it still happen?</b> If yes, it’s a system. If no, it’s a series of favours held together by one person’s effort — which is exactly why it collapses when that person leaves or gets busy.</p></div>
+      <div class="rw ex"><span class="lab">Example</span><p>An onboarding governance mechanism that automatically triggers mails, collects daily confirmations and reports exceptions is a system. The same steps done because someone remembers to do them each Monday is not.</p></div>
+    </div>
+
+    <div class="term">
+      <p class="tn">Term 05</p>
+      <h4>Process</h4>
+      <div class="rw def"><span class="lab">Definition</span><p>A defined <b>sequence of activities that turns an input into an output</b>. Narrower and more concrete than a system: it has a start, an end, steps, and hand-offs between owners.</p></div>
+      <div class="rw not"><span class="lab">Not to be confused with</span><p><b>Systems</b> (broader — the standing arrangement that ensures processes run and have consequences) and <b>policy</b> (the rule, not the flow).</p></div>
+      <div class="rw test"><span class="lab">The test</span><p>Can you draw it as a flow with hand-off points? Then it’s a process. If what you’re describing is a recurring cycle with triggers and consequences rather than a linear flow, you’re talking about a system.</p></div>
+      <div class="rw ex"><span class="lab">Example</span><p>“Requisition raised → screened → interviewed → offer approved → offer issued” is a process. The hiring <em>system</em> is the wider arrangement of headcount planning, approval authority, pipeline metrics and accountability that makes that process run at all.</p></div>
+    </div>
+
+    <div class="term">
+      <p class="tn">Term 06</p>
+      <h4>Culture</h4>
+      <div class="rw def"><span class="lab">Definition</span><p>The set of <b>shared, largely unspoken assumptions</b> about how things really work here — learned from evidence: what gets rewarded, what gets punished, what gets tolerated, and what leaders visibly do. Sometimes called the <b>informal organisation</b>.</p></div>
+      <div class="rw not"><span class="lab">Not to be confused with</span><p><b>Values</b> — those are <em>espoused</em>, the stated intention. Culture is <em>enacted</em>. Also not <b>climate</b> or <b>engagement</b>, which are how people currently <em>feel</em>; culture is what they <em>believe about how this place works</em>, which is far more stable.</p></div>
+      <div class="rw test"><span class="lab">The test</span><p>Watch behaviour under pressure, and look at the last three promotions. Under stress, espoused values fall away and the real assumptions show. Promotion is the loudest cultural signal an organisation sends.</p></div>
+      <div class="rw ex"><span class="lab">Example</span><p>A company can sincerely value collaboration and still have a culture of individual heroics — if every promotion goes to the highest individual producer, everyone correctly concludes collaboration is optional.</p></div>
+    </div>
+
+    <div class="term">
+      <p class="tn">Term 07</p>
+      <h4>Skills · Competencies · Capability</h4>
+      <div class="rw def"><span class="lab">Definition</span><p><b>Skill</b> = something an individual can do. <b>Competency</b> = a defined cluster of behaviours/skills an organisation expects in a role (a description language, not a thing in itself). <b>Capability</b> = what the <em>organisation</em> can do reliably and repeatedly — a combination of skills <em>plus</em> processes, systems, tools and norms.</p></div>
+      <div class="rw not"><span class="lab">Not to be confused with</span><p>Treating capability as “lots of skilled people.” It isn’t additive. A group of excellent individuals with no process, no shared standard and no tools has skills but <b>no capability</b>.</p></div>
+      <div class="rw test"><span class="lab">The test</span><p><b>If the key person left tomorrow, would it survive?</b> If yes, it’s an organisational capability. If no, it was one person’s skill that you mistook for a capability — which is the single most common and most expensive confusion in this whole vocabulary.</p></div>
+      <div class="rw ex"><span class="lab">Example</span><p>One person who can run a great diagnostic is a skill. A documented diagnostic method that any partner can run, with templates and a review standard, is a capability.</p></div>
+    </div>
+
+    <div class="term">
+      <p class="tn">Term 08</p>
+      <h4>Governance</h4>
+      <div class="rw def"><span class="lab">Definition</span><p><b>How decisions get made and reviewed</b>: who has authority over what, which forums exist, at what cadence, with what escalation path and what accountability afterwards.</p></div>
+      <div class="rw not"><span class="lab">Not to be confused with</span><p><b>Compliance</b> (adherence to external rules) or <b>bureaucracy</b> (excess process). Good governance <em>speeds up</em> decisions by making clear who decides; bad governance is what people mean when they say bureaucracy.</p></div>
+      <div class="rw test"><span class="lab">The test</span><p>For a given decision, can you name the single accountable person and the forum where it gets reviewed? If several people “own” it, nobody does.</p></div>
+      <div class="rw ex"><span class="lab">Example</span><p>“Pricing changes below 5% are approved by the regional head; above that, at the monthly pricing committee” is governance. So is deciding that nobody outside the committee may commit the company to a discount.</p></div>
+    </div>
+
+    <div class="term">
+      <p class="tn">Term 09</p>
+      <h4>Policy vs practice</h4>
+      <div class="rw def"><span class="lab">Definition</span><p><b>Policy</b> is the written rule — the organisation’s formal position. <b>Practice</b> is what actually happens day to day.</p></div>
+      <div class="rw not"><span class="lab">Not to be confused with</span><p>Each other — and this gap is one of the most diagnostic things in any organisation. When policy and practice diverge, <b>practice is the truth</b> and policy is decoration.</p></div>
+      <div class="rw test"><span class="lab">The test</span><p>Ask two people at different levels how something is done. If their answers differ from the policy document, you’ve found the real system.</p></div>
+      <div class="rw ex"><span class="lab">Example</span><p>A policy says offers require three interviews; the practice is one conversation when headcount is urgent. The practice tells you what the organisation truly optimises for.</p></div>
+    </div>
+
+    <div class="term">
+      <p class="tn">Term 10</p>
+      <h4>Role · Job · Position</h4>
+      <div class="rw def"><span class="lab">Definition</span><p><b>Role</b> = the set of accountabilities and expected behaviours. <b>Job</b> = a bundle of tasks and responsibilities designed around one or more roles. <b>Position</b> = a specific seat, budgeted and filled by a named person.</p></div>
+      <div class="rw not"><span class="lab">Not to be confused with</span><p>Using them interchangeably. It matters practically: you can redesign a <b>job</b> without changing the <b>position</b> count, and one person can hold several <b>roles</b> in one job.</p></div>
+      <div class="rw test"><span class="lab">The test</span><p>“How many positions?” is a headcount question. “What’s the role?” is an accountability question. Different conversations, different levers.</p></div>
+      <div class="rw ex"><span class="lab">Example</span><p>“Buddy” is a role, not a job — which is exactly why buddy systems fail when nobody accounts for the time the role consumes inside the person’s actual job.</p></div>
+    </div>
+
+    <div class="term">
+      <p class="tn">Term 11</p>
+      <h4>Function vs business unit</h4>
+      <div class="rw def"><span class="lab">Definition</span><p>A <b>function</b> groups people by <b>expertise</b> (HR, finance, engineering) and typically owns a capability. A <b>business unit</b> groups by <b>market, product or customer</b> and typically owns a <b>P&amp;L</b>.</p></div>
+      <div class="rw not"><span class="lab">Not to be confused with</span><p><b>Team</b> or <b>department</b>, which are generic words for any group. The function/BU distinction matters because it determines <em>who owns the number</em> — and therefore who has real power.</p></div>
+      <div class="rw test"><span class="lab">The test</span><p>Does the leader own revenue or cost of a market outcome? Then it’s a BU. Do they own the quality of a discipline across the company? Then it’s a function.</p></div>
+      <div class="rw ex"><span class="lab">Example</span><p>This distinction explains most function-versus-BU friction: functions optimise for standards and consistency, BUs optimise for their number. Neither is wrong; the structure created the conflict.</p></div>
+    </div>
+  </section>
+
+  <!-- CONFUSIONS -->
+  <section class="part" id="confusions">
+    <p class="pnum">Part 3</p>
+    <h2>The confusions worth clearing</h2>
+    <p class="pintro">The distinctions that trip people up most — with the sharp line that separates each pair.</p>
+
+    <div class="pair">
+      <div class="ph">Strategy vs plan vs tactic</div>
+      <div class="pb">
+        <p><b>Strategy</b> = the logic of how you’ll win, including what you won’t do. <b>Plan</b> = the sequence of actions and timings. <b>Tactic</b> = a specific move within the plan.</p>
+        <div class="cut"><b>The cut:</b> a plan can be perfectly executed and still be strategically empty. If there’s no trade-off in it, it’s a plan wearing strategy’s clothes.</div>
+      </div>
+    </div>
+
+    <div class="pair">
+      <div class="ph">Structure vs org chart</div>
+      <div class="pb">
+        <p>The chart shows reporting lines. Structure includes grouping logic, spans, layers, <b>decision rights</b> and coordination mechanisms.</p>
+        <div class="cut"><b>The cut:</b> if a reorg only moved boxes and didn’t change who decides what, the structure didn’t actually change — which is why so many reorgs achieve nothing.</div>
+      </div>
+    </div>
+
+    <div class="pair">
+      <div class="ph">System vs process</div>
+      <div class="pb">
+        <p>A process is a flow (input → steps → output). A system is the standing arrangement — trigger, action, record, consequence — that makes processes run repeatedly.</p>
+        <div class="cut"><b>The cut:</b> processes describe <em>how work flows</em>; systems ensure <em>it happens at all</em>. Most “process problems” are actually missing consequences, which is a system problem.</div>
+      </div>
+    </div>
+
+    <div class="pair">
+      <div class="ph">Culture vs values vs engagement</div>
+      <div class="pb">
+        <p><b>Values</b> = what we say we believe. <b>Culture</b> = the assumptions people have formed about how it really works. <b>Engagement</b> = how people currently feel about being here.</p>
+        <div class="cut"><b>The cut:</b> values are an input, culture is the accumulated evidence, engagement is a symptom. You can change values overnight and culture not at all.</div>
+      </div>
+    </div>
+
+    <div class="pair">
+      <div class="ph">Skill vs capability</div>
+      <div class="pb">
+        <p>Skill is individual and portable — it leaves with the person. Capability is organisational and survives turnover because it’s embedded in process, tools and norms.</p>
+        <div class="cut"><b>The cut:</b> the survival test. If your “capability” resigns on Friday, it was never a capability.</div>
+      </div>
+    </div>
+
+    <div class="pair">
+      <div class="ph">Efficiency vs effectiveness</div>
+      <div class="pb">
+        <p><b>Efficiency</b> = doing it with less input. <b>Effectiveness</b> = doing the thing that produces the intended result.</p>
+        <div class="cut"><b>The cut:</b> you can become highly efficient at something that shouldn’t be done at all. Always establish effectiveness first — efficiency second.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7S -->
+  <section class="part" id="sevens">
+    <p class="pnum">Part 4</p>
+    <h2>The integrating map — the 7S</h2>
+    <p class="pintro">The classic framework that uses exactly these words, from McKinsey (Waterman, Peters &amp; Phillips). Its lasting value is the split between the <b>hard</b> elements — which leadership can change directly — and the <b>soft</b> ones, which can only be shifted indirectly and slowly. It also insists all seven must be <b>mutually reinforcing</b>.</p>
+
+    <div class="sevens">
+      <div class="s hard"><span class="sk">Hard</span><h5>Strategy</h5><p>How the organisation intends to build advantage.</p></div>
+      <div class="s hard"><span class="sk">Hard</span><h5>Structure</h5><p>How it’s divided, grouped and who decides.</p></div>
+      <div class="s hard"><span class="sk">Hard</span><h5>Systems</h5><p>The daily mechanisms and routines that make work happen.</p></div>
+      <div class="s soft"><span class="sk">Soft · centre</span><h5>Shared values</h5><p>The core beliefs at the centre, which the other six orbit.</p></div>
+      <div class="s soft"><span class="sk">Soft</span><h5>Style</h5><p>How leaders actually behave — the real management style, not the stated one.</p></div>
+      <div class="s soft"><span class="sk">Soft</span><h5>Staff</h5><p>The people: numbers, types, how they’re developed and deployed.</p></div>
+      <div class="s soft"><span class="sk">Soft</span><h5>Skills</h5><p>What the organisation is distinctively good at.</p></div>
+    </div>
+
+    <p class="b"><b>How to use it honestly.</b> Not as a checklist to recite, but as a <b>scan</b>: when something isn’t working, walk the seven and ask which one is out of line with the others. Its limitation is worth knowing too — it’s a static snapshot, says nothing about the external environment, and offers no guidance on sequencing. So use it to <em>locate</em> a misfit, not to plan a change programme.</p>
+  </section>
+
+  <!-- CONGRUENCE -->
+  <section class="part" id="congruence">
+    <p class="pnum">Part 5</p>
+    <h2>The one big idea — congruence</h2>
+    <p class="pintro">If you take a single thing from this document, take this. It is the idea that turns vocabulary into diagnostic power.</p>
+
+    <div class="big">
+      <p class="l">The principle</p>
+      <p><b>Performance comes from the layers being aligned with each other — not from any single layer being excellent.</b> A brilliant strategy with a structure that fights it produces nothing. An excellent capability with a reward system that punishes its use produces nothing. Nadler &amp; Tushman called this <b>congruence</b>; Galbraith made the same argument with his star of strategy, structure, processes, rewards and people.</p>
+      <p>The practical consequence: <b>the binding constraint is almost always a misfit between two layers, not a deficiency in one.</b> So the useful question is never “is our training good?” — it’s “does our training fit our structure, our rewards and what our strategy actually requires?”</p>
+      <p>And the corollary that matters most in your world: <b>you cannot fix a misfit at one layer by improving a different layer.</b> Teaching a skill the reward system punishes is not a small inefficiency — it is wasted money plus lost credibility.</p>
+    </div>
+
+    <p class="b"><b>Why this is the most useful idea you own.</b> Most people diagnose by looking for the weakest part. Congruence tells you to look for the <b>worst-fitting</b> part — a very different search. It’s also why “everything looks fine individually but the organisation doesn’t work” is such a common and confusing experience: nothing is broken, the parts just don’t fit each other.</p>
+  </section>
+
+  <!-- USE -->
+  <section class="part" id="use">
+    <p class="pnum">Part 6</p>
+    <h2>Using it — locate the layer</h2>
+    <p class="pintro">The payoff. Given any organisational problem, work down the stack and ask which layer it actually lives on. Most misdiagnosis is a layer error.</p>
+
+    <div class="diagbox">
+      <div class="l">The locate-the-layer scan</div>
+      <ol>
+        <li><b>Strategy?</b> Are we unclear about what we’re trying to win at, or trying to win at everything? (Symptom: no trade-offs, every option “a priority.”)</li>
+        <li><b>Operating model?</b> Is work happening in the wrong place, or split across too many hands? (Symptom: endless coordination, unclear ownership of outcomes.)</li>
+        <li><b>Structure?</b> Do decision rights and accountability sit apart, or do two units have conflicting metrics? (Symptom: slow decisions, “collaboration problems.”)</li>
+        <li><b>Systems?</b> Does it only happen when someone chases it? Are consequences missing? (Symptom: initiatives that decay the moment attention moves.)</li>
+        <li><b>Process?</b> Are the steps and hand-offs genuinely unclear or duplicated? (Symptom: rework, things falling between teams.)</li>
+        <li><b>Capability?</b> Genuinely can’t do it — and would it survive the key person leaving? (Symptom: quality varies entirely by who does it.)</li>
+        <li><b>Culture?</b> Do people know what to do and still not do it, because the real assumptions or rewards say otherwise? (Symptom: compliance in public, different behaviour in private.)</li>
+      </ol>
+    </div>
+
+    <p class="b"><b>The sentence that puts you above the room:</b> “Before we design anything, I’d want to know which layer this sits on — because a structural problem treated as a capability problem produces an expensive programme and no change.” That’s not jargon. It’s the whole skill, said plainly.</p>
+
+    <div class="kicker">
+      <div class="l">Hold this</div>
+      <p>“Strategy is the choice. Structure is who decides. Systems are what keeps happening without being pushed. Processes are how the work flows. Capability is what survives the person leaving. Culture is what people do when nobody’s watching. And performance comes from these fitting each other — not from any one of them being good.”</p>
+    </div>
+  </section>
+
+  <p class="foot">Locate the layer before you design the fix</p>
+
+</main>
+</body>
+</html>
