@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Read Your Own Org — A Guided Diagnosis</title>
+<style>
+  :root{
+    --paper:#FCFAF6; --panel:#FFFFFF; --panel-2:#F2EEE6; --tint:#F7F3EB;
+    --ink:#17140F; --ink-soft:#3D3830; --muted:#6A645A; --faint:#989286; --faint2:#989286;
+    --line:#E6E0D4; --line-2:#D0C9B9;
+    --ochre:#8A5A18; --ochre-soft:#F7EEDD;
+    --teal:#1D5A5A; --teal-soft:#E4EFEF;
+    --brick:#96382C; --brick-soft:#F7E8E5;
+    --moss:#4A6129; --moss-soft:#EEF1E4;
+    --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+    --mono:"SF Mono","JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+    --wrap:45rem;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1.68;padding-bottom:5rem;}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+
+  header.bar{position:sticky;top:0;z-index:60;background:rgba(252,250,246,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+  .bar-inner{max-width:var(--wrap);margin:0 auto;padding:.62rem 1.15rem;display:flex;gap:.55rem;align-items:baseline;flex-wrap:wrap;}
+  .bar-t{font-family:var(--mono);font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;font-weight:700;}
+  .bar-s{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint2);}
+  nav.chips{max-width:var(--wrap);margin:0 auto;padding:.42rem 0 .3rem;display:flex;gap:.38rem;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  nav.chips::-webkit-scrollbar{display:none;}
+  nav.chips a{flex:0 0 auto;text-decoration:none;font-family:var(--mono);font-size:.63rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);background:var(--panel);border:1px solid var(--line-2);border-radius:999px;padding:.36rem .74rem;white-space:nowrap;}
+  nav.chips a:first-child{margin-left:1.15rem;} nav.chips a:last-child{margin-right:1.15rem;}
+  nav.chips a:active{background:var(--ink);color:var(--paper);}
+
+  main{max-width:var(--wrap);margin:0 auto;padding:0 1.15rem;}
+
+  .cover{padding:2.4rem 0 1.3rem;border-bottom:2px solid var(--ochre);}
+  .eyebrow{font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--brick);font-weight:700;margin:0 0 .6rem;}
+  h1{font-size:2.2rem;line-height:1.08;margin:0 0 .45rem;font-weight:700;letter-spacing:-.015em;}
+  .lede{font-size:1.05rem;color:var(--ink-soft);font-style:italic;margin:.2rem 0 1rem;line-height:1.5;}
+  .howto{margin-top:1.25rem;padding:1rem 1.1rem;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--ochre);border-radius:5px;}
+  .howto p{margin:0 0 .55rem;font-size:.96rem;color:var(--ink-soft);} .howto p:last-child{margin-bottom:0;} .howto b{color:var(--ink);}
+
+  .part{margin:2.5rem 0 0;}
+  .pnum{font-family:var(--mono);font-size:.67rem;letter-spacing:.16em;text-transform:uppercase;color:var(--brick);font-weight:700;}
+  h2{font-size:1.48rem;line-height:1.16;margin:.25rem 0 .5rem;font-weight:700;letter-spacing:-.01em;}
+  .pintro{font-size:1rem;color:var(--ink-soft);margin:0 0 1rem;}
+  p.b{margin:0 0 .9rem;color:var(--ink-soft);} p.b b{color:var(--ink);}
+
+  /* hypothesis block */
+  .hyp{background:var(--teal-soft);border:1px solid #c5dcdc;border-radius:8px;padding:.9rem 1rem;margin:.8rem 0;}
+  .hyp .l{font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:.35rem;}
+  .hyp p{margin:0 0 .5rem;font-size:.93rem;color:var(--ink-soft);line-height:1.6;} .hyp p:last-child{margin-bottom:0;} .hyp b{color:var(--ink);}
+
+  /* questions */
+  .qs{margin:.9rem 0 .3rem;}
+  .qs .qh{font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ochre);font-weight:700;margin-bottom:.45rem;}
+  .q{padding:.55rem 0 .55rem .9rem;border-left:2px solid var(--line-2);margin-bottom:.4rem;}
+  .q p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55;}
+  .q .mean{margin-top:.25rem;font-size:.86rem;color:var(--muted);font-style:italic;}
+  .q.star{border-left-color:var(--brick);}
+  .q.star p{font-weight:600;}
+
+  .flag{background:var(--brick-soft);border:1px solid #eddad5;border-radius:7px;padding:.75rem .9rem;margin:.7rem 0;}
+  .flag .l{font-family:var(--mono);font-size:.58rem;letter-spacing:.07em;text-transform:uppercase;color:var(--brick);font-weight:700;margin-bottom:.25rem;}
+  .flag p{margin:0;font-size:.91rem;color:var(--ink-soft);line-height:1.55;} .flag b{color:var(--ink);}
+
+  /* misfit table */
+  .mf{border:1px solid var(--line);border-radius:9px;overflow:hidden;margin:.9rem 0;background:var(--panel);}
+  .mfrow{padding:.85rem 1rem;border-bottom:1px solid var(--line);}
+  .mfrow:last-child{border-bottom:none;}
+  .mfrow .layers{font-family:var(--mono);font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;color:var(--brick);font-weight:700;margin-bottom:.2rem;}
+  .mfrow .claim{font-weight:700;font-size:.98rem;margin-bottom:.2rem;}
+  .mfrow p{margin:0;font-size:.91rem;color:var(--ink-soft);line-height:1.55;}
+  .mfrow .conseq{margin-top:.3rem;padding:.45rem .6rem;background:var(--tint);border-radius:5px;font-size:.88rem;color:var(--muted);}
+  .mfrow .conseq b{color:var(--ink);}
+
+  .transfer{background:var(--moss-soft);border:1px solid #dde2cb;border-radius:9px;padding:1rem 1.1rem;margin:1rem 0;}
+  .transfer .l{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--moss);font-weight:700;margin-bottom:.4rem;}
+  .transfer ol{margin:.3rem 0;padding-left:1.2rem;}
+  .transfer li{font-size:.93rem;color:var(--ink-soft);margin:.35rem 0;} .transfer li b{color:var(--ink);}
+
+  .big{background:var(--ink);color:var(--paper);border-radius:9px;padding:1.05rem 1.1rem;margin:1.1rem 0;}
+  .big .l{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:#C2AE8C;font-weight:700;margin-bottom:.45rem;}
+  .big p{margin:0 0 .55rem;font-size:.96rem;line-height:1.6;color:#DEDAD2;} .big p:last-child{margin-bottom:0;} .big b{color:#FFF;}
+
+  .kicker{margin-top:2.1rem;padding:1.3rem 1.2rem;background:var(--panel-2);border:1px solid var(--line-2);border-radius:9px;}
+  .kicker .l{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--brick);font-weight:700;margin-bottom:.4rem;}
+  .kicker p{margin:0;font-size:1.02rem;line-height:1.55;font-style:italic;color:var(--ink);}
+
+  .foot{text-align:center;margin:2rem 0 0;font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint2);}
+  @media (max-width:420px){h1{font-size:1.82rem;}h2{font-size:1.28rem;}body{font-size:17px;}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-inner">
+    <span class="bar-t">Read Your Own Org</span>
+    <span class="bar-s">Guided diagnosis · worksheet</span>
+  </div>
+  <nav class="chips" aria-label="Sections">
+    <a href="#strategy">1 Strategy</a>
+    <a href="#opmodel">2 Op model</a>
+    <a href="#structure">3 Structure</a>
+    <a href="#systems">4 Systems</a>
+    <a href="#process">5 Process</a>
+    <a href="#capability">6 Capability</a>
+    <a href="#culture">7 Culture</a>
+    <a href="#misfits">8 Misfits</a>
+    <a href="#transfer">9 Transfer</a>
+  </nav>
+</header>
+
+<main>
+
+  <section class="cover">
+    <p class="eyebrow">Applying the Vocabulary · InsuranceDekho as the Case</p>
+    <h1>Read your own org</h1>
+    <p class="lede">Layer by layer, with what I can already infer marked as hypotheses — and the questions only you can answer.</p>
+    <div class="howto">
+      <p><b>How to use this.</b> It’s a worksheet, not a reading. Each layer gives you (a) a <b>hypothesis</b> I’ve drawn from what you’ve told me across our conversation, which you should <b>correct</b> — being wrong about your own company is impossible, and correcting me is where the learning happens — and (b) <b>questions to answer in writing</b>.</p>
+      <p><b>The most important instruction:</b> where you <em>can’t</em> answer a question, don’t skip it. Write “I don’t know.” <b>Those gaps are the finding.</b> Not knowing who owns a P&amp;L, or what the last three promotions rewarded, tells you something real about your access and about the organisation’s transparency.</p>
+      <p>Do one layer per sitting. Seven sittings. Then Part 8, which is where it pays off.</p>
+    </div>
+  </section>
+
+  <!-- 1 STRATEGY -->
+  <section class="part" id="strategy">
+    <p class="pnum">Layer 1</p>
+    <h2>Strategy — the choice</h2>
+
+    <div class="hyp">
+      <div class="l">My hypothesis — correct me</div>
+      <p>InsuranceDekho competes as a <b>distribution platform</b>, and its “where to play” is primarily <b>B2B through agents/partners</b> rather than direct-to-consumer. The strongest evidence is your own line: <b>“our main customer is our partner.”</b> That single sentence is a strategic statement — it says the end policyholder is served <em>through</em> an intermediary the company treats as the customer.</p>
+      <p>If that’s right, then the “how to win” is likely <b>being the platform an agent prefers to sell through</b> — ease, payout, support, breadth of products — and the whole business depends on <b>partner acquisition, activation and retention</b>. Which would make the VRM function (calling deactivated partners) not a peripheral team but a <b>direct lever on revenue</b>.</p>
+    </div>
+
+    <div class="qs">
+      <div class="qh">Answer these</div>
+      <div class="q star"><p>In one sentence with no jargon: how does InsuranceDekho make money?</p><p class="mean">If you can’t say this crisply, that’s the single highest-value gap to close — everything strategic flows from it.</p></div>
+      <div class="q star"><p>What does the company deliberately choose <b>not</b> to do, or which customer does it choose not to serve?</p><p class="mean">If you can’t name a trade-off, either you don’t have visibility, or there’s no strategy — only ambition. Both are findings.</p></div>
+      <div class="q"><p>Who is the customer — the partner, or the end policyholder? What changes about the business depending on the answer?</p></div>
+      <div class="q"><p>Why would an agent choose ID over a competitor? Is that reason easy or hard to copy?</p><p class="mean">This is the moat question. “Better tech” is usually easy to copy; “the relationships and habits of 100,000 agents” is not.</p></div>
+      <div class="q"><p>What has the <b>merger</b> changed about the strategy — new markets, new products, scale, or just consolidation?</p><p class="mean">Two merging firms often had different strategies. Which one won?</p></div>
+      <div class="q"><p>Where do the group entities (lume, Heph, ELEVEST and the wider Girnar/CarDekho relationship) fit? Are they separate bets, adjacent products, or shared infrastructure?</p></div>
+    </div>
+
+    <div class="flag">
+      <div class="l">Why this layer matters most for you</div>
+      <p>You’ve never once, in our whole conversation, described ID’s strategy — you’ve described its <em>conditions</em> (speed, attrition, firefighting). That’s not a criticism; it’s exactly what L&amp;D visibility gives you. But <b>every strategic HR role will ask “how does your company make money and what capability does that require?”</b> and answering it fluently is the fastest way to stop sounding like a functional specialist.</p>
+    </div>
+  </section>
+
+  <!-- 2 OPERATING MODEL -->
+  <section class="part" id="opmodel">
+    <p class="pnum">Layer 2</p>
+    <h2>Operating model — the configuration</h2>
+
+    <div class="hyp">
+      <div class="l">My hypothesis — correct me</div>
+      <p>A <b>central platform plus a distributed field force</b>. Tech and product build the platform centrally in PODs; a large geographic sales organisation (State Heads → Regional/Area Managers → Relationship Managers) acquires and services partners in the field; corporate functions (HR, Strategy, Analytics, Finance) sit centrally.</p>
+      <p>The consequential feature: you’ve said the field is roughly <b>90% of the employee base</b>. So the operating model is overwhelmingly a <b>distribution machine</b>, with a technology core — while the organisation’s attention, judging by where interventions went for fifteen months, sits with the ~10% at the centre.</p>
+    </div>
+
+    <div class="qs">
+      <div class="qh">Answer these</div>
+      <div class="q star"><p>Draw the value chain end to end: how does a partner get found, onboarded, activated, and kept selling? Which team owns each step?</p><p class="mean">If a hand-off has no clear owner, you’ve found where partners leak out of the system.</p></div>
+      <div class="q"><p>What is done centrally versus regionally, and why that split?</p></div>
+      <div class="q"><p>What’s outsourced or partnered rather than built in-house?</p></div>
+      <div class="q"><p>Which parts of the model does technology actually change, and which are still fundamentally a human relationship business?</p><p class="mean">This is the real strategic question in insurtech distribution.</p></div>
+      <div class="q"><p>Post-merger: are there now two operating models running in parallel — duplicate roles, two ways of doing the same thing?</p><p class="mean">This is where most merger value is lost, and it’s directly relevant to the cascade you’re building.</p></div>
+    </div>
+  </section>
+
+  <!-- 3 STRUCTURE -->
+  <section class="part" id="structure">
+    <p class="pnum">Layer 3</p>
+    <h2>Structure — who is grouped, who decides</h2>
+
+    <div class="hyp">
+      <div class="l">My hypothesis — correct me</div>
+      <p>A <b>hybrid</b>: functional at the centre (tech, product, HR, strategy, analytics), <b>product-aligned PODs</b> inside tech, and <b>geographic</b> in sales. Layered by band (Band 3 ≈ middle management, Band 4 ≈ director, Bands 5–6 ≈ senior leadership).</p>
+      <p>On decision rights, the evidence you’ve given is striking: a CTO could unilaterally direct a ₹12L purchase; a CFO could overrule a planned skill-matrix approach; an issue reaching the CEO could invert an entire intervention overnight. That pattern suggests <b>decision rights are concentrated at CXO level and thin in the middle</b> — which would explain both the speed and the whiplash.</p>
+    </div>
+
+    <div class="qs">
+      <div class="qh">Answer these</div>
+      <div class="q star"><p>Who owns a P&amp;L? Name them. Is it product lines, geographies, or only the CEO?</p><p class="mean">Whoever owns the number holds the real power. This one answer explains most political friction you’ve experienced.</p></div>
+      <div class="q star"><p>Pick a real decision — a hire, a spend, a policy change. Who could approve it without asking anyone?</p><p class="mean">Run this three times with different decision types. The pattern is your org’s actual decision-rights map, which no chart will show you.</p></div>
+      <div class="q"><p>How many layers between the CEO and a frontline Relationship Manager? Count them.</p><p class="mean">Each layer adds distortion and delay. This number tells you how far ground truth has to travel — and why leadership may not know what you know.</p></div>
+      <div class="q"><p>How many people does an Area Manager supervise? Is that span workable given they also carry targets?</p><p class="mean">This is likely a direct cause of the manager-quality problems you saw with the VRM team.</p></div>
+      <div class="q"><p>Are tech PODs functions or business units — do they own an outcome or just deliver work?</p></div>
+      <div class="q"><p>Where do information, accountability and authority sit apart from each other? Name one concrete example.</p><p class="mean">You already have one: L&amp;D held accountable for capability outcomes with no authority over the managers who had to change.</p></div>
+    </div>
+  </section>
+
+  <!-- 4 SYSTEMS -->
+  <section class="part" id="systems">
+    <p class="pnum">Layer 4</p>
+    <h2>Systems — what keeps happening without being pushed</h2>
+
+    <div class="hyp">
+      <div class="l">My hypothesis — correct me</div>
+      <p>The formal systems exist — an <b>AOP</b> planning cycle, Darwinbox for performance and goals, an LMS, townhalls at monthly and zonal level, band-based progression. But several appear to be <b>systems on paper and favours in practice</b>: comms routed through email in a Slack-native org; onboarding that depended on someone chasing; no channel for anonymous voice until you built one.</p>
+      <p>The sharpest thing you’ve surfaced: <b>the AOP was set in December and executed from June</b> — a six-month gap between the decision and the doing, with a one-line budget expected to become a full programme. That is a <b>system design flaw with a name</b>: the planning cycle is decoupled from the execution cycle.</p>
+    </div>
+
+    <div class="qs">
+      <div class="qh">Answer these</div>
+      <div class="q star"><p>Apply the survival test to five things: if you stopped chasing, would they still happen? (Onboarding · appraisals · goal-setting · the culture comms · partner activation follow-up)</p><p class="mean">Everything that fails this test is a favour, not a system — and will collapse when you leave. That includes some of your own work.</p></div>
+      <div class="q star"><p>How does bad news travel upward? Trace one real example from the field to a CXO.</p><p class="mean">If the answer is “it doesn’t, unless someone escalates dramatically,” you’ve identified the org’s central information failure — and you have direct evidence of this from the VRM case.</p></div>
+      <div class="q"><p>What does the performance system actually reward for a Relationship Manager? For an engineer? Be specific about the measures.</p></div>
+      <div class="q"><p>Where does the AOP’s December-to-June gap cause damage? What would a better cycle look like?</p><p class="mean">This is genuinely strong interview material — a system-level observation with a concrete fix.</p></div>
+      <div class="q"><p>Which channel is the <b>real</b> one for each population — Slack, WhatsApp, email, in-person, the app? Field versus tech versus corporate.</p><p class="mean">You learned this expensively once. Write it down properly.</p></div>
+      <div class="q"><p>What happens after a townhall? Is there any mechanism that converts what was said into action?</p></div>
+    </div>
+  </section>
+
+  <!-- 5 PROCESS -->
+  <section class="part" id="process">
+    <p class="pnum">Layer 5</p>
+    <h2>Process — how work actually flows</h2>
+
+    <div class="hyp">
+      <div class="l">My hypothesis — correct me</div>
+      <p>Several core processes run informally. Hiring produced <b>weekend offer letters and joiners appearing with near-zero notice</b> — sometimes the HRBP learning morning-of. The employee-base record often named the <b>wrong manager</b>. Both are process defects with knock-on effects, and both broke your onboarding design.</p>
+    </div>
+
+    <div class="qs">
+      <div class="qh">Answer these</div>
+      <div class="q star"><p>Map the joiner process end to end — offer to productive. Every step, every owner, every hand-off. Mark where it breaks.</p><p class="mean">You already know most of this. Writing it as a formal process map turns painful experience into a diagnostic artefact you can show someone.</p></div>
+      <div class="q"><p>Why does the employee record hold the wrong manager? Whose process is that, and what does the error cost?</p></div>
+      <div class="q"><p>Pick one field process — partner activation, or a claim, or a payout — and map it. Where does a partner wait?</p><p class="mean">Waiting time is where partners disengage. This connects process directly to revenue.</p></div>
+      <div class="q"><p>Which processes exist in a document but not in reality? Name three.</p></div>
+    </div>
+  </section>
+
+  <!-- 6 CAPABILITY -->
+  <section class="part" id="capability">
+    <p class="pnum">Layer 6</p>
+    <h2>People &amp; capability — what survives a resignation</h2>
+
+    <div class="hyp">
+      <div class="l">My hypothesis — correct me</div>
+      <p>The organisation runs on <b>individual skill, not organisational capability</b>. Your strongest evidence: when two tech HRBPs and their manager left, the tacit knowledge left with them and the successors “had no clue how tech works.” That is the definition of capability failing the survival test.</p>
+      <p>Also: engineers <b>patch rather than build depth</b> because speed is what’s rewarded; team leads are promoted for individual excellence with no management capability; VRMs are early-career interns with no organisational scripts. So the capability gaps cluster at the <b>manager layer</b> and in <b>technical depth</b> — both caused by the reward system, not by a lack of training.</p>
+    </div>
+
+    <div class="qs">
+      <div class="qh">Answer these</div>
+      <div class="q star"><p>What three capabilities does the strategy absolutely require? (If the strategy is “platform agents prefer,” one is probably partner relationship management at scale.)</p><p class="mean">Then ask: are we investing in those three, or in whatever was requested?</p></div>
+      <div class="q star"><p>Run the survival test on three things the company does well. Would they survive the key person leaving?</p><p class="mean">This is the sharpest question in the whole worksheet. Do it honestly — including on your own work.</p></div>
+      <div class="q"><p>Which roles are genuinely <b>pivotal</b> — where a small performance improvement moves the business most? Is investment concentrated there?</p><p class="mean">My guess: the Area Manager layer, because they multiply across many RMs. Test it.</p></div>
+      <div class="q"><p>What capability does the 90% (the field) need that nobody has built? What would it be worth?</p><p class="mean">You already sensed this — it’s why you started the sales cascade. Now quantify it.</p></div>
+      <div class="q"><p>Where is the organisation one resignation away from a real problem?</p></div>
+    </div>
+  </section>
+
+  <!-- 7 CULTURE -->
+  <section class="part" id="culture">
+    <p class="pnum">Layer 7</p>
+    <h2>Culture — what people do when nobody's watching</h2>
+
+    <div class="hyp">
+      <div class="l">My hypothesis — correct me</div>
+      <p><b>Espoused:</b> the six IMPACT pillars — Inclusive, Meritocratic, Prudent &amp; Frugal, Action-Oriented, Customer-Centric, Trust &amp; Transparency.</p>
+      <p><b>Enacted:</b> speed above all; everything a priority; deliver today; low psychological safety; no belief in anonymity; internal comms ignored; abuse of juniors possible without surfacing. In the Competing Values terms we used earlier: <b>Market-dominant, Adhocracy-second, Clan near-absent</b>.</p>
+      <p>The sharpest contradiction: “Action-Oriented” is <b>fully enacted</b> — arguably over-enacted — while “Trust &amp; Transparency” and “Inclusive” were the two most visibly violated. So the culture isn’t failing uniformly; it’s <b>strong on the two pillars that serve speed and weak on the two that would slow it.</b> That’s not hypocrisy, it’s selection pressure.</p>
+    </div>
+
+    <div class="qs">
+      <div class="qh">Answer these</div>
+      <div class="q star"><p>Look at the last three promotions you know about. What behaviour did each actually reward?</p><p class="mean">This is the single most reliable read on any culture. Promotion teaches more than a year of communication.</p></div>
+      <div class="q star"><p>For each of the six IMPACT pillars, score enacted-versus-espoused honestly, with one piece of evidence each.</p><p class="mean">You built the pillars’ content. Now audit them. This is the exercise that turns a comms project into a diagnosis.</p></div>
+      <div class="q"><p>What gets tolerated that officially shouldn’t?</p></div>
+      <div class="q"><p>What happens to someone who raises an uncomfortable truth? Name a real instance.</p><p class="mean">You have one: your anonymous survey and the “how do you know that?” reaction from an HRBP.</p></div>
+      <div class="q"><p>Post-merger: are there now two cultures? Which one is winning, and how can you tell?</p><p class="mean">Directly relevant to the cascade — and “best of both” is almost always a lie worth naming.</p></div>
+      <div class="q"><p>Does the field have a different culture from the centre? Which pillar means something different to an RM than to an engineer?</p></div>
+    </div>
+  </section>
+
+  <!-- 8 MISFITS -->
+  <section class="part" id="misfits">
+    <p class="pnum">Part 8</p>
+    <h2>The payoff — find the misfits</h2>
+    <p class="pintro">Congruence says performance comes from layers <b>fitting each other</b>. So the diagnostic gold isn’t a weak layer — it’s a <b>misfit between two</b>. Here are the ones I can already see from what you’ve told me. Test each, correct me, and add your own.</p>
+
+    <div class="mf">
+      <div class="mfrow">
+        <p class="layers">Strategy ↔ Capability investment</p>
+        <p class="claim">The revenue engine is the field; the capability investment went to the centre.</p>
+        <p>If the business wins through partners, the field force is the strategic population. Yet by your own account nothing was built for the ~90% for fifteen months, while tech and product absorbed most of the effort.</p>
+        <div class="conseq"><b>Consequence:</b> capability spend was inversely proportional to strategic importance. This is the most defensible strategic observation you own — and it’s exactly why your sales cascade matters.</div>
+      </div>
+      <div class="mfrow">
+        <p class="layers">Culture ↔ Desired outcomes</p>
+        <p class="claim">The org wanted Clan results from a Market–Adhocracy body.</p>
+        <p>Retention, upskilling, culture visibility, manager quality are all Clan-quadrant outcomes. The enacted system rewarded none of the behaviours that produce them.</p>
+        <div class="conseq"><b>Consequence:</b> every Clan-type intervention was structurally disadvantaged before launch. Not a delivery failure — a congruence failure.</div>
+      </div>
+      <div class="mfrow">
+        <p class="layers">Reward ↔ Capability</p>
+        <p class="claim">Depth was demanded and speed was rewarded.</p>
+        <p>Engineers were expected to build AI depth while being measured on 3–4× output. Depth-building had near-zero instrumentality.</p>
+        <div class="conseq"><b>Consequence:</b> a ₹12L platform could not have worked, whatever its quality. You predicted this correctly using the right layer.</div>
+      </div>
+      <div class="mfrow">
+        <p class="layers">Structure ↔ Accountability</p>
+        <p class="claim">L&amp;D held responsibility for outcomes it had no authority to produce.</p>
+        <p>A COE designs and hands off; HRBPs hold context and execution leverage. Accountability sat with the layer that had no lever.</p>
+        <div class="conseq"><b>Consequence:</b> predictable failure, wrongly attributed to the function. This is your “why I’m leaving” answer, stated structurally rather than emotionally.</div>
+      </div>
+      <div class="mfrow">
+        <p class="layers">Systems ↔ Practice</p>
+        <p class="claim">The comms system used a channel the audience didn’t inhabit.</p>
+        <p>Governance ran on email; the organisation lived on Slack; calendar invites failed silently.</p>
+        <div class="conseq"><b>Consequence:</b> a well-designed system was invisible. A cheap fix that nobody had diagnosed because nobody had checked where attention actually lives.</div>
+      </div>
+      <div class="mfrow">
+        <p class="layers">Planning system ↔ Operating reality</p>
+        <p class="claim">Budgets were set in December for work executed from June.</p>
+        <p>A one-line AOP allocation had to become an entire programme six months later, with the cost fixed before the design existed.</p>
+        <div class="conseq"><b>Consequence:</b> money committed before the problem was understood — which guarantees either overspend or a programme built to fit a number rather than a need.</div>
+      </div>
+      <div class="mfrow">
+        <p class="layers">Strategy ↔ Structure (hiring)</p>
+        <p class="claim">Onboarding was demanded while hiring was frozen.</p>
+        <p>Tech asked for an induction programme during a period of near-zero hiring, with high attrition running alongside.</p>
+        <div class="conseq"><b>Consequence:</b> an intervention with no population. Worth naming as an example of a request that should have been refused with evidence.</div>
+      </div>
+    </div>
+
+    <div class="big">
+      <p class="l">What to do with this</p>
+      <p><b>Write your own three.</b> Take any two layers and ask: does A support B, or fight it? The misfits you find yourself will be sharper than mine, because you have the ground truth I don’t.</p>
+      <p>Then, for each: <b>what would have to change, on which layer, and who owns that layer?</b> That last question is what converts diagnosis into a recommendation — and it’s the difference between an observer and someone worth hiring for an organisational role.</p>
+    </div>
+  </section>
+
+  <!-- 9 TRANSFER -->
+  <section class="part" id="transfer">
+    <p class="pnum">Part 9</p>
+    <h2>Then do it for the next org — in ninety minutes</h2>
+    <p class="pintro">Your instinct was exactly right: understand one organisation deeply and the next one takes a fraction of the time. Here’s how to run this on a company you’re interviewing with, using only public information plus one conversation.</p>
+
+    <div class="transfer">
+      <div class="l">The 90-minute read on any company</div>
+      <ol>
+        <li><b>Strategy (25 min).</b> Read the annual report or investor deck if listed; the careers page and recent funding coverage if not. Find: how they make money, which segment they’re betting on, what they claim as their advantage. Then ask the trade-off question — what are they choosing <em>not</em> to do?</li>
+        <li><b>Operating model &amp; structure (20 min).</b> Job postings are the best free source available — the roles they’re hiring tell you where work sits, how they group, and what they’re building. A sudden cluster of one role type reveals a strategic shift before any announcement does.</li>
+        <li><b>Systems &amp; culture (20 min).</b> Employee reviews for enacted culture (read the pattern, discount the extremes), leadership interviews and posts for espoused. The gap between the two is your best question in the interview.</li>
+        <li><b>Capability (15 min).</b> What capability does their stated strategy require, and is there evidence they have it? A gap here is a genuine insight you can offer.</li>
+        <li><b>Form one hypothesis (10 min).</b> One sentence: “I think your binding constraint is X, on layer Y.” <b>Then ask about it rather than assert it.</b> That single question — informed, specific, humble — outperforms every generic “what’s the culture like?” by a distance.</li>
+      </ol>
+    </div>
+
+    <p class="b"><b>Why this is the highest-leverage interview prep you can do.</b> Most candidates research a company to sound interested. You’d be researching to <b>diagnose</b> — and arriving with a structural hypothesis is the single clearest signal that you think about organisations rather than jobs. It also converts your biggest asset (diagnostic instinct) into something visible in the first ten minutes.</p>
+
+    <div class="kicker">
+      <div class="l">The point of the whole exercise</div>
+      <p>“I can’t claim to understand organisations in general until I can explain one completely. So I’m going to explain the one I’m inside — how it makes money, how it’s arranged, what it rewards, and where its layers fight each other. Once I can do that for this company, I can do it for any company in an afternoon.”</p>
+    </div>
+  </section>
+
+  <p class="foot">One org understood completely · then every org in an afternoon</p>
+
+</main>
+</body>
+</html>
