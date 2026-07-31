@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beyond L&D — The Full-Stack HR Reasoning Guide</title>
+<style>
+  :root{
+    --paper:#F7F8FA; --panel:#FFFFFF; --panel-2:#EEF0F4; --tint:#F1F4F8;
+    --ink:#101319; --ink-soft:#363B47; --muted:#5F6673; --faint:#8D939F;
+    --line:#DFE3EA; --line-2:#C8CDD7;
+    --indigo:#2E4374; --indigo-soft:#E8ECF5;
+    --rust:#A0492E; --rust-soft:#F7EBE6;
+    --moss:#3A6146; --moss-soft:#E8F0EA;
+    --gold:#8A6A1C; --gold-soft:#F7F1DF;
+    --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+    --mono:"SF Mono","JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+    --wrap:45rem;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1.68;padding-bottom:5rem;}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+
+  header.bar{position:sticky;top:0;z-index:60;background:rgba(247,248,250,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+  .bar-inner{max-width:var(--wrap);margin:0 auto;padding:.62rem 1.15rem;display:flex;gap:.55rem;align-items:baseline;flex-wrap:wrap;}
+  .bar-t{font-family:var(--mono);font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;font-weight:700;}
+  .bar-s{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);}
+  nav.chips{max-width:var(--wrap);margin:0 auto;padding:.42rem 0 .3rem;display:flex;gap:.38rem;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  nav.chips::-webkit-scrollbar{display:none;}
+  nav.chips a{flex:0 0 auto;text-decoration:none;font-family:var(--mono);font-size:.63rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);background:var(--panel);border:1px solid var(--line-2);border-radius:999px;padding:.36rem .74rem;white-space:nowrap;}
+  nav.chips a:first-child{margin-left:1.15rem;} nav.chips a:last-child{margin-right:1.15rem;}
+  nav.chips a:active{background:var(--ink);color:var(--paper);}
+
+  main{max-width:var(--wrap);margin:0 auto;padding:0 1.15rem;}
+
+  .cover{padding:2.4rem 0 1.4rem;border-bottom:2px solid var(--indigo);}
+  .eyebrow{font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--rust);font-weight:700;margin:0 0 .6rem;}
+  h1{font-size:2.25rem;line-height:1.08;margin:0 0 .45rem;font-weight:700;letter-spacing:-.015em;}
+  .lede{font-size:1.06rem;color:var(--ink-soft);font-style:italic;margin:.2rem 0 1rem;line-height:1.5;}
+  .diag{margin-top:1.3rem;padding:1rem 1.1rem;background:var(--rust-soft);border:1px solid #ecd9d1;border-radius:6px;}
+  .diag .l{font-family:var(--mono);font-size:.63rem;letter-spacing:.09em;text-transform:uppercase;color:var(--rust);font-weight:700;margin-bottom:.4rem;}
+  .diag p{margin:0 0 .6rem;font-size:.96rem;color:var(--ink-soft);} .diag p:last-child{margin-bottom:0;} .diag b{color:var(--ink);}
+
+  .part{margin:2.6rem 0 0;}
+  .pnum{font-family:var(--mono);font-size:.67rem;letter-spacing:.16em;text-transform:uppercase;color:var(--rust);font-weight:700;}
+  h2{font-size:1.52rem;line-height:1.16;margin:.25rem 0 .55rem;font-weight:700;letter-spacing:-.01em;}
+  .pintro{font-size:1rem;color:var(--ink-soft);margin:0 0 1.1rem;}
+  h3{font-size:1.16rem;margin:1.45rem 0 .45rem;font-weight:700;line-height:1.28;}
+  p.b{margin:0 0 .9rem;color:var(--ink-soft);} p.b b{color:var(--ink);}
+
+  /* lever cards */
+  .lever{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:.95rem 1.05rem 1.05rem;margin:0 0 .7rem;}
+  .lv-top{display:flex;gap:.6rem;align-items:baseline;}
+  .lv-n{font-family:var(--mono);font-weight:700;font-size:.7rem;color:var(--paper);background:var(--indigo);border-radius:4px;padding:.16rem .44rem;flex:0 0 auto;}
+  .lv-name{font-weight:700;font-size:1.06rem;}
+  .lv-tag{font-family:var(--mono);font-size:.58rem;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);margin-left:auto;text-align:right;}
+  .lever p{margin:.4rem 0 0;font-size:.93rem;color:var(--ink-soft);} .lever p b{color:var(--ink);}
+  .lever .ask{margin-top:.5rem;padding:.5rem .68rem;background:var(--indigo-soft);border-radius:5px;font-size:.89rem;color:var(--ink-soft);}
+  .lever .ask b{color:var(--indigo);}
+  .lever.you{border-left:3px solid var(--rust);}
+  .lever.you .lv-n{background:var(--rust);}
+
+  .starbox{background:var(--ink);color:var(--paper);border-radius:9px;padding:1.05rem 1.1rem;margin:1.1rem 0;}
+  .starbox .l{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:#A9B4CE;font-weight:700;margin-bottom:.45rem;}
+  .starbox p{margin:0 0 .55rem;font-size:.96rem;line-height:1.6;color:#DCDFE8;} .starbox p:last-child{margin-bottom:0;}
+  .starbox b{color:#FFF;}
+
+  /* domain cards */
+  .dom{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1.05rem 1.05rem 1.15rem;margin:0 0 1rem;}
+  .dom .dn{font-family:var(--mono);font-size:.62rem;letter-spacing:.07em;text-transform:uppercase;color:var(--rust);font-weight:700;}
+  .dom h4{margin:.2rem 0 .55rem;font-size:1.12rem;line-height:1.3;font-weight:700;}
+  .r{margin:.55rem 0;}
+  .r .lab{font-family:var(--mono);font-size:.59rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;display:block;margin-bottom:.15rem;}
+  .r.is .lab{color:var(--muted);}
+  .r.tension .lab{color:var(--rust);}
+  .r.know .lab{color:var(--moss);}
+  .r.q .lab{color:var(--indigo);}
+  .r p{margin:0;font-size:.93rem;color:var(--ink-soft);line-height:1.6;} .r p b{color:var(--ink);}
+  .r.know ul{margin:.2rem 0 0;padding-left:1.05rem;}
+  .r.know li{font-size:.92rem;color:var(--ink-soft);margin:.28rem 0;} .r.know li b{color:var(--ink);}
+  .r.q p{background:var(--indigo-soft);padding:.5rem .65rem;border-radius:5px;font-style:italic;}
+
+  /* compare block */
+  .cmp{margin:1rem 0;border:1px solid var(--line);border-radius:9px;overflow:hidden;}
+  .cmp .side{padding:.85rem 1rem;}
+  .cmp .side.bad{background:var(--rust-soft);border-bottom:1px solid var(--line);}
+  .cmp .side.good{background:var(--moss-soft);}
+  .cmp .sl{font-family:var(--mono);font-size:.6rem;letter-spacing:.07em;text-transform:uppercase;font-weight:700;margin-bottom:.25rem;}
+  .cmp .side.bad .sl{color:var(--rust);}
+  .cmp .side.good .sl{color:var(--moss);}
+  .cmp p{margin:0;font-size:.92rem;color:var(--ink-soft);line-height:1.58;} .cmp b{color:var(--ink);}
+
+  .scan{background:var(--gold-soft);border:1px solid #e8dfc4;border-radius:9px;padding:1rem 1.1rem;margin:1.1rem 0;}
+  .scan .l{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:.4rem;}
+  .scan ol{margin:.3rem 0;padding-left:1.2rem;}
+  .scan li{font-size:.94rem;color:var(--ink-soft);margin:.32rem 0;} .scan li b{color:var(--ink);}
+
+  .warn{background:var(--panel-2);border:1px solid var(--line-2);border-radius:9px;padding:1rem 1.1rem;margin:1.2rem 0;}
+  .warn .l{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--rust);font-weight:700;margin-bottom:.4rem;}
+  .warn p{margin:0;font-size:.95rem;color:var(--ink-soft);} .warn b{color:var(--ink);}
+
+  .kicker{margin-top:2.2rem;padding:1.3rem 1.2rem;background:var(--panel-2);border:1px solid var(--line-2);border-radius:9px;}
+  .kicker .l{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--rust);font-weight:700;margin-bottom:.4rem;}
+  .kicker p{margin:0;font-size:1.03rem;line-height:1.55;font-style:italic;color:var(--ink);}
+
+  .foot{text-align:center;margin:2rem 0 0;font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);}
+  @media (max-width:420px){h1{font-size:1.88rem;}h2{font-size:1.32rem;}body{font-size:17px;}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-inner">
+    <span class="bar-t">Beyond L&amp;D</span>
+    <span class="bar-s">Full-Stack HR Reasoning</span>
+  </div>
+  <nav class="chips" aria-label="Sections">
+    <a href="#why">The diagnosis</a>
+    <a href="#levers">7 levers</a>
+    <a href="#domains">The domains</a>
+    <a href="#scan">The scan</a>
+    <a href="#redo">Worked</a>
+    <a href="#drill">Drill</a>
+  </nav>
+</header>
+
+<main>
+
+  <section class="cover">
+    <p class="eyebrow">Domain Breadth · Companion to the Abstract Playbook</p>
+    <h1>Beyond L&amp;D</h1>
+    <p class="lede">How to reason across the whole HR stack — so your answers stop arriving through a single instrument.</p>
+
+    <div class="diag">
+      <div class="l">Why this document exists — the diagnosis from your own answer</div>
+      <p>Asked whether capability sits in individuals or systems, every concept you reached for was <b>transfer-of-training vocabulary</b>: job aid, reflection, feedback, opportunity to apply. Good concepts. But you never touched <b>selection</b> (capability is largely a hiring decision), <b>job design</b> (what capability a role even permits), <b>incentives</b> (whether using the skill pays), or <b>team composition</b>.</p>
+      <p>That’s the gap in one sentence: <b>you had one instrument.</b> A strategic HR person doesn’t know more theory than you — they scan a wider set of levers before choosing one. This document gives you the set.</p>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section class="part" id="why">
+    <p class="pnum">Part 1</p>
+    <h2>Why one lens is dangerous</h2>
+    <p class="b">Every function has a default solution, and the default is the trap. Ask an L&amp;D person about performance and you get a programme. Ask a comp person and you get an incentive redesign. Ask a recruiter and you get “hire better.” <b>Each is right about a quarter of the time.</b></p>
+    <p class="b">Interviewers for strategic roles are explicitly screening for the person who <em>doesn’t</em> default. The tell they listen for is whether you consider levers that would put the work <b>outside your own function</b> — because that proves you’re solving the org’s problem rather than defending your budget. It’s also the fastest way to signal you’re ready for a broader remit than the one you currently hold.</p>
+
+    <div class="starbox">
+      <p class="l">The organizing idea — alignment across levers</p>
+      <p>Galbraith’s <b>Star Model</b> is the cleanest statement of it: an organisation’s <b>strategy</b> should drive its <b>structure</b>, its <b>processes</b>, its <b>rewards</b>, and its <b>people practices</b> — and performance comes from those four being <em>aligned with each other</em>, not from any one being excellent.</p>
+      <p>Nadler &amp; Tushman make the same claim as <b>congruence</b>: the work, the people, the formal organisation and the informal organisation must fit. Misfit anywhere caps the whole system.</p>
+      <p><b>The practical consequence:</b> a capability problem can be caused by — and solved through — any of these. Which is why reaching only for development is a diagnostic error, not just a narrow habit.</p>
+    </div>
+  </section>
+
+  <!-- LEVERS -->
+  <section class="part" id="levers">
+    <p class="pnum">Part 2</p>
+    <h2>The seven levers</h2>
+    <p class="pintro">Your core tool. Any people problem can be attacked through one or more of these. <b>Development is lever six of seven.</b> Internalise the set and you physically cannot default — the others are sitting right there.</p>
+
+    <div class="lever">
+      <div class="lv-top"><span class="lv-n">1</span><span class="lv-name">Select</span><span class="lv-tag">Who comes in<br>Slow · highest leverage</span></div>
+      <p>Who you hire, and against what standard. <b>The most underrated lever, and often the highest-return one</b> — because the difference between a strong and a weak hire compounds over every year they stay, while development has to be repeated.</p>
+      <p>What a strategic person knows: structured interviews, work samples and cognitive-ability measures predict performance substantially better than unstructured interviews, which are close to noise. And the rule of thumb that separates the sophisticated from the rest — <b>hire for what is hard to teach, train for what is easy to teach.</b></p>
+      <div class="ask"><b>Ask:</b> is this a capability we should be building, or one we should have hired for? Would a better selection standard have removed this problem entirely?</div>
+    </div>
+
+    <div class="lever">
+      <div class="lv-top"><span class="lv-n">2</span><span class="lv-name">Design the work</span><span class="lv-tag">What the role permits<br>Medium speed · high leverage</span></div>
+      <p>The job itself: scope, autonomy, variety, feedback loops, workload, span. <b>A role can make a capable person incapable</b> — and no amount of training fixes a badly designed job.</p>
+      <p>This is your own strongest evidence and you didn’t use it: a competent backend team handed a React project for eight months. Nothing about their ability changed; the work made their capability irrelevant. Job design also drives motivation directly — autonomy, meaningful task identity and feedback are structural properties of a role, not attitudes to be trained.</p>
+      <div class="ask"><b>Ask:</b> does the job as designed allow this behaviour? Is the workload compatible with the standard we’re demanding?</div>
+    </div>
+
+    <div class="lever">
+      <div class="lv-top"><span class="lv-n">3</span><span class="lv-name">Structure</span><span class="lv-tag">Who decides, who coordinates<br>Slow · systemic</span></div>
+      <p>Reporting lines, layers, spans, decision rights, and where accountability sits. Structure determines <b>what information reaches whom</b> and <b>who can actually make a call</b>.</p>
+      <p>The sophisticated observation: many “collaboration problems” and “ownership problems” are structural, not behavioural — two teams with conflicting metrics will not collaborate however much you train them. And when information, accountability and authority sit with three different people, decisions stall regardless of individual quality.</p>
+      <div class="ask"><b>Ask:</b> who owns this decision, and do they have the authority and the information to make it? Are two units incentivised to work against each other?</div>
+    </div>
+
+    <div class="lever">
+      <div class="lv-top"><span class="lv-n">4</span><span class="lv-name">Reward</span><span class="lv-tag">What pays off<br>Fast · powerful · blunt</span></div>
+      <p>Pay, variable comp, promotion criteria, recognition, and what gets tolerated. <b>The fastest lever, and the one that overrides everything else</b> — including culture programmes and training.</p>
+      <p>What a strategic person knows: people judge pay <b>relationally</b>, not absolutely — perceived inequity does more damage than a below-market absolute number. Cash below market drives exit but above market stops buying loyalty quickly, so total rewards (progression, flexibility, status, learning) carry the load. And promotion decisions are the single loudest culture signal an organisation sends.</p>
+      <div class="ask"><b>Ask:</b> does doing this behaviour pay off for the individual? What are we actually rewarding — and who did we promote last?</div>
+    </div>
+
+    <div class="lever">
+      <div class="lv-top"><span class="lv-n">5</span><span class="lv-name">Measure</span><span class="lv-tag">What's visible<br>Fast · high distortion risk</span></div>
+      <p>Goals, KPIs, performance systems, dashboards. Measurement changes behaviour whether or not anything else does — <b>because people manage what is seen.</b></p>
+      <p>The critical caution: once a proxy becomes a target it stops measuring what it proxied, because effort redirects to the measure itself. So the strategic move is often to make something <em>visible</em> without making it a target — surfacing team-health data to managers without bonusing them on it.</p>
+      <div class="ask"><b>Ask:</b> is this behaviour visible to anyone? What are we measuring that’s driving the wrong behaviour?</div>
+    </div>
+
+    <div class="lever you">
+      <div class="lv-top"><span class="lv-n">6</span><span class="lv-name">Develop</span><span class="lv-tag">Your home lever<br>Slow · narrow use</span></div>
+      <p>Training, coaching, experience design, mentoring. <b>Only fixes “can’t.”</b> If people already know how and don’t do it, this lever is the wrong tool and using it burns credibility.</p>
+      <p>The honest framing to carry: development is the right lever when the skill is genuinely absent, genuinely teachable, and the environment will let it be used. That last condition is where most of it fails — capability built without an application context decays.</p>
+      <div class="ask"><b>Ask:</b> is this genuinely a “can’t”? And if I build it, will the system permit and reward its use?</div>
+    </div>
+
+    <div class="lever">
+      <div class="lv-top"><span class="lv-n">7</span><span class="lv-name">Flow</span><span class="lv-tag">Who moves, who leaves<br>Medium · politically hard</span></div>
+      <p>Internal mobility, redeployment, succession, and managed exits. <b>Sometimes the right answer is that this person is in the wrong seat</b> — not that they need developing.</p>
+      <p>What separates strategic from soft here: a willingness to say that a role needs a different person, and to think about the workforce as a flow (who enters, moves, and exits at what rate) rather than a static stock to be improved.</p>
+      <div class="ask"><b>Ask:</b> is this a person-in-wrong-role problem? Would moving one person solve what a programme cannot?</div>
+    </div>
+
+    <div class="warn">
+      <div class="l">The line that makes you sound strategic</div>
+      <p>“Before I design an intervention, I’d want to know whether this is a <b>selection, design, structure, reward, measurement, capability, or placement</b> problem — because in my experience the request usually names the last one and the cause is usually one of the others.” That single sentence signals a wider remit than L&amp;D, and it’s <em>true</em> for you.</p>
+    </div>
+  </section>
+
+  <!-- DOMAINS -->
+  <section class="part" id="domains">
+    <p class="pnum">Part 3</p>
+    <h2>The domains — what to actually know</h2>
+    <p class="pintro">For each area of HR: what it is, the genuine tension inside it, the two or three things a strategic person knows that a generalist doesn’t, and the question that shows you understand it. This is the revision content.</p>
+
+    <div class="dom">
+      <p class="dn">Domain 1</p>
+      <h4>Talent acquisition &amp; selection</h4>
+      <div class="r is"><span class="lab">What it really is</span><p>Not filling requisitions — <b>controlling the quality of everything downstream</b>. Every other HR lever operates on the population selection lets in.</p></div>
+      <div class="r tension"><span class="lab">The core tension</span><p>Speed versus standard. Hiring managers under pressure will always trade quality for filling the seat; the cost of that trade lands months later on someone else’s budget.</p></div>
+      <div class="r know"><span class="lab">What the strategic person knows</span>
+        <ul>
+          <li><b>Structure beats intuition.</b> Structured interviews and work samples predict performance far better than free-form conversation. “I can just tell” is the single most expensive belief in hiring.</li>
+          <li><b>Selection has better ROI than development for hard-to-teach attributes.</b> You can train a tool; you cannot easily train judgement, drive, or how someone treats people under pressure.</li>
+          <li><b>Quality of hire is measurable</b> — early attrition, time-to-productivity, performance at 12 months, hiring-manager satisfaction. Most companies never close that loop, which is why bad selection persists.</li>
+        </ul>
+      </div>
+      <div class="r q"><span class="lab">Question that shows you get it</span><p>“Is this capability gap something we should stop hiring into, rather than keep training out?”</p></div>
+    </div>
+
+    <div class="dom">
+      <p class="dn">Domain 2</p>
+      <h4>Total rewards &amp; compensation</h4>
+      <div class="r is"><span class="lab">What it really is</span><p>The organisation’s clearest statement of what it values — <b>the loudest cultural signal it sends</b>, whatever the values poster says.</p></div>
+      <div class="r tension"><span class="lab">The core tension</span><p>Internal equity versus external competitiveness. Paying market rate for a scarce new skill breaks the internal ladder; protecting the ladder loses the hire. There is no clean answer, only a chosen trade-off.</p></div>
+      <div class="r know"><span class="lab">What the strategic person knows</span>
+        <ul>
+          <li><b>Pay is judged relationally.</b> Perceived unfairness against a peer damages motivation more than an absolute gap to market. Which is why transparency decisions are so consequential.</li>
+          <li><b>Cash is a hygiene factor</b> — below market it causes exit, above market it stops buying commitment fast. Progression, autonomy, status and development do the retaining.</li>
+          <li><b>Variable pay shapes behaviour precisely and bluntly.</b> Whatever the bonus measures is what you’ll get, including the parts you didn’t intend. Incentive design is behaviour design.</li>
+        </ul>
+      </div>
+      <div class="r q"><span class="lab">Question that shows you get it</span><p>“What does our promotion and pay data say we actually reward? Because that’s our real culture statement.”</p></div>
+    </div>
+
+    <div class="dom">
+      <p class="dn">Domain 3</p>
+      <h4>Performance management</h4>
+      <div class="r is"><span class="lab">What it really is</span><p>Two different systems wearing one name: a <b>differentiation</b> engine (for pay, promotion, exit) and a <b>development</b> conversation. Bundling them breaks both.</p></div>
+      <div class="r tension"><span class="lab">The core tension</span><p>Honesty requires safety; differentiation requires consequence. Put them in one meeting and the employee optimises for the rating instead of disclosing the truth.</p></div>
+      <div class="r know"><span class="lab">What the strategic person knows</span>
+        <ul>
+          <li><b>The manager is the system.</b> Process redesign rarely fixes performance management, because the binding constraint is manager capability and courage, not the form.</li>
+          <li><b>Calibration matters more than the scale.</b> Whether it’s 3 points or 5 is trivial; whether managers apply a common standard is everything.</li>
+          <li><b>Forced distribution</b> buys defensibility and costs collaboration — a reasonable trade in independent sales work, a bad one in interdependent work.</li>
+        </ul>
+      </div>
+      <div class="r q"><span class="lab">Question that shows you get it</span><p>“Are we asking one conversation to do two incompatible jobs — and which one is losing?”</p></div>
+    </div>
+
+    <div class="dom">
+      <p class="dn">Domain 4</p>
+      <h4>Workforce planning &amp; org design</h4>
+      <div class="r is"><span class="lab">What it really is</span><p>Deciding <b>what shape the organisation needs to be</b> to deliver the strategy — how many of whom, where, in what structure, with which decisions sitting where.</p></div>
+      <div class="r tension"><span class="lab">The core tension</span><p>Efficiency versus adaptability. Optimised structures are brittle; adaptable ones carry slack that looks like waste until you need it.</p></div>
+      <div class="r know"><span class="lab">What the strategic person knows</span>
+        <ul>
+          <li><b>Build, buy, borrow, or automate</b> — four ways to close any capability gap. Development is one. Naming all four is what makes you sound like an org strategist rather than a training manager.</li>
+          <li><b>Not all roles matter equally.</b> Investment should concentrate where a marginal improvement in performance moves the business most — the pivotal roles — not spread evenly for fairness.</li>
+          <li><b>Coordination cost grows faster than headcount</b> (relationships scale roughly with the square of people). That’s why doubling a team doesn’t double output, and why structure must change as you scale rather than just stretching.</li>
+        </ul>
+      </div>
+      <div class="r q"><span class="lab">Question that shows you get it</span><p>“Which roles are genuinely pivotal here — where a small performance improvement changes the business outcome most?”</p></div>
+    </div>
+
+    <div class="dom">
+      <p class="dn">Domain 5</p>
+      <h4>Talent management &amp; succession</h4>
+      <div class="r is"><span class="lab">What it really is</span><p>Managing the <b>flow</b> of people through roles over time — who is ready for what, and where the organisation is one resignation away from a crisis.</p></div>
+      <div class="r tension"><span class="lab">The core tension</span><p>Transparency versus flexibility in high-potential designation. Telling people they’re “HiPo” motivates them and demotivates everyone else; keeping it secret breeds suspicion and loses the people you meant to keep.</p></div>
+      <div class="r know"><span class="lab">What the strategic person knows</span>
+        <ul>
+          <li><b>Potential and performance are different things</b>, and conflating them is the most common talent-review error — a strong performer in role A may fail in role B because the job changed, not the person.</li>
+          <li><b>HiPo lists are partly self-fulfilling.</b> Designated people get better projects, sponsors and visibility, so they outperform — which then validates the list. Worth being honest about.</li>
+          <li><b>Succession risk should be assessed on roles, not people</b> — start from “which seats would hurt most if vacated tomorrow.”</li>
+        </ul>
+      </div>
+      <div class="r q"><span class="lab">Question that shows you get it</span><p>“Are we assessing potential, or rewarding past performance and calling it potential?”</p></div>
+    </div>
+
+    <div class="dom">
+      <p class="dn">Domain 6</p>
+      <h4>Employee relations, voice &amp; the psychological contract</h4>
+      <div class="r is"><span class="lab">What it really is</span><p>The management of the <b>unwritten deal</b> between employee and employer — and the channels through which people can raise a problem instead of leaving.</p></div>
+      <div class="r tension"><span class="lab">The core tension</span><p>Consistency versus context. Applying rules identically feels fair and produces absurd outcomes; applying judgement case-by-case is fairer and invites claims of favouritism.</p></div>
+      <div class="r know"><span class="lab">What the strategic person knows</span>
+        <ul>
+          <li><b>Dissatisfaction goes one of three ways: exit, voice, or silence.</b> If voice channels are unsafe or ineffective, you get attrition and quiet disengagement — and you find out too late, from the resignation.</li>
+          <li><b>Breach of the psychological contract</b> — the implicit promise, not the written one — drives more disengagement than any explicit policy. People leave over the promise that was implied and not kept.</li>
+          <li><b>An absence of complaints is not evidence of health.</b> It is frequently evidence that no safe channel exists — which is exactly what an anonymous mechanism reveals.</li>
+        </ul>
+      </div>
+      <div class="r q"><span class="lab">Question that shows you get it</span><p>“If this were going wrong, how would we find out — and would anyone feel safe telling us?”</p></div>
+    </div>
+
+    <div class="dom">
+      <p class="dn">Domain 7</p>
+      <h4>People analytics</h4>
+      <div class="r is"><span class="lab">What it really is</span><p>Making people decisions on <b>evidence</b> rather than anecdote — and, more usefully, knowing which questions the data can and cannot settle.</p></div>
+      <div class="r tension"><span class="lab">The core tension</span><p>Rigour versus usefulness. The defensible analysis is often too slow for the decision; the fast answer is often confounded.</p></div>
+      <div class="r know"><span class="lab">What the strategic person knows</span>
+        <ul>
+          <li><b>Almost all people data is correlational</b>, and the interesting variables are entangled. The honest output is directional contribution with a comparison group — never causal proof.</li>
+          <li><b>Leading beats lagging.</b> Attrition is a lagging indicator; the leading signals sit earlier — internal-mobility applications, manager one-to-one frequency, engagement drops in a specific team.</li>
+          <li><b>Segment or you learn nothing.</b> A single company-wide attrition number hides everything; attrition by tenure, manager, region and performance band is where the actual finding lives.</li>
+        </ul>
+      </div>
+      <div class="r q"><span class="lab">Question that shows you get it</span><p>“What’s the leading indicator here, and can we segment it enough to act on it?”</p></div>
+    </div>
+
+    <div class="dom">
+      <p class="dn">Domain 8</p>
+      <h4>Diversity, equity &amp; inclusion</h4>
+      <div class="r is"><span class="lab">What it really is</span><p>A cluster of distinct things often bundled: <b>representation</b> (who’s here), <b>equity</b> (whether processes treat people evenhandedly), and <b>inclusion</b> (whether people can contribute fully). They have different levers and different evidence.</p></div>
+      <div class="r tension"><span class="lab">The genuine debate</span><p>This is contested territory and you should know the arguments on both sides rather than adopt a script. <b>Proponents</b> argue diverse teams process information more thoroughly, reduce blind spots, widen the talent pool, and that unequal processes are a fairness problem regardless of performance effects. <b>Critics</b> argue the business-case evidence is weaker and more mixed than commonly claimed, that some interventions (short unconscious-bias training in particular) show little durable behaviour change, and that group-based approaches can create resentment or stigma. A defensible position acknowledges both.</p></div>
+      <div class="r know"><span class="lab">What the strategic person knows</span>
+        <ul>
+          <li><b>Process design beats awareness training.</b> Structured interviews, defined criteria before seeing candidates, and diverse slates change outcomes more reliably than trying to change attitudes.</li>
+          <li><b>Representation without inclusion produces attrition</b> — you hire people into an environment that doesn’t retain them, and the numbers reset.</li>
+          <li><b>Measure the process, not just the headcount</b> — pass-through rates at each hiring stage, promotion rates, pay gaps within level. That’s where inequity is actually visible.</li>
+        </ul>
+      </div>
+      <div class="r q"><span class="lab">Question that shows you get it</span><p>“Which of the three are we actually trying to move — representation, equity, or inclusion? Because the levers are different.”</p></div>
+    </div>
+  </section>
+
+  <!-- SCAN -->
+  <section class="part" id="scan">
+    <p class="pnum">Part 4</p>
+    <h2>The lever scan — the habit that fixes the default</h2>
+    <p class="pintro">This is the operational fix. Before answering any people question, run the seven levers silently. It takes about four seconds and it will change what comes out of your mouth.</p>
+
+    <div class="scan">
+      <div class="l">Run this before you answer</div>
+      <ol>
+        <li><b>Select</b> — should we have hired differently?</li>
+        <li><b>Design</b> — does the job permit this?</li>
+        <li><b>Structure</b> — who owns the decision, and do metrics conflict?</li>
+        <li><b>Reward</b> — does the behaviour pay off?</li>
+        <li><b>Measure</b> — is it visible? Are we distorting it?</li>
+        <li><b>Develop</b> — is it genuinely a “can’t”?</li>
+        <li><b>Flow</b> — wrong person in the seat?</li>
+      </ol>
+    </div>
+
+    <p class="b"><b>Then name two or three out loud, and choose.</b> You don’t list all seven — that’s a framework dump. You say: “this could be a reward problem, a job-design problem, or a capability gap. I’d bet on job design, because…” <b>Naming the alternatives you rejected is what proves you diagnosed rather than defaulted.</b></p>
+
+    <div class="cmp">
+      <div class="side bad">
+        <p class="sl">L&amp;D-only answer — “sales reps aren't cross-selling”</p>
+        <p>“I’d look at whether they understand the product portfolio, build a short enablement module on cross-sell conversations, and reinforce it with job aids and manager coaching.” <b>Competent, narrow, and probably wrong.</b></p>
+      </div>
+      <div class="side good">
+        <p class="sl">Full-stack answer</p>
+        <p>“First I’d check whether the top performers cross-sell in the same system — if they do, it isn’t a skill gap. My first suspicion would be <b>reward</b>: if commission is weighted to the primary product, cross-selling costs them money. Second, <b>measure</b>: is it even visible in their dashboard? Third, <b>design</b>: does the call time allow a second conversation? Only if all three are clean would I treat it as capability. <b>The cheapest test is the commission structure</b> — I’d look at that before building anything.”</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- REDO -->
+  <section class="part" id="redo">
+    <p class="pnum">Part 5</p>
+    <h2>Your Q17, redone with the full set</h2>
+    <p class="pintro">Same question, wider instrument set. Note that it’s <em>shorter</em> than your original — breadth makes answers tighter, not longer, because you stop circling.</p>
+
+    <div class="cmp">
+      <div class="side bad">
+        <p class="sl">What you said</p>
+        <p>Intrinsic motivation + environment + gap awareness; the system surfaces gaps via peers, managers, feedback; support through job aid, reflection, application; “both are incomplete without each other.” <b>Process answer to an ontological question, no position, no evidence, one lens.</b></p>
+      </div>
+      <div class="side good">
+        <p class="sl">The strong version — five beats, ~90 seconds</p>
+        <p><b>Scope.</b> “I’ll read capability as demonstrated capability — what someone can actually do in a given setting, not their latent potential.<br><br>
+        <b>Position.</b> On that reading it’s <b>mostly a property of the system</b>. Individuals hold potential; systems convert it or waste it.<br><br>
+        <b>Mechanism.</b> Demonstrated capability needs four things: the skill, permission to use it, a context that calls for it, and a reward for using it. The individual controls one of the four. So most of the variance sits outside the person — which is why the same person is capable in one team and mediocre in another.<br><br>
+        <b>Ground.</b> I watched a competent backend team spend eight months on a React project nobody had done before. Their ability didn’t change; the system made it irrelevant. Change the system, the capability reappears.<br><br>
+        <b>Concede &amp; land.</b> The counter is real: two people on the same team got identical coaching from the same leader and only one moved. Individual variance is irreducible. <b>So</b> practically — I’d put money into selection and job design before development, because those move the larger term.”</p>
+      </div>
+    </div>
+
+    <p class="b" style="margin-top:1rem;"><b>Notice what did the work:</b> a defined scope, a real position, four-part mechanism, one lived example, an honest counter, and a resource implication. And it reached across <b>three</b> levers (select, design, develop) instead of one.</p>
+  </section>
+
+  <!-- DRILL -->
+  <section class="part" id="drill">
+    <p class="pnum">Part 6</p>
+    <h2>How to build the habit</h2>
+    <p class="b"><b>The single exercise that matters.</b> Take any question from your list of 29. Before answering, write the seven levers down the margin and force one line against each — even a bad one. Then answer. Within a week or two the scan becomes automatic and you’ll stop reaching for development by reflex.</p>
+    <p class="b"><b>The re-do drill.</b> Take three answers you’ve already given and redo them using at least two non-L&amp;D levers. Comparing your own before and after teaches faster than new material — you can feel the difference in your own voice.</p>
+    <p class="b"><b>The honest test, spoken.</b> Record a 90-second answer and count: how many distinct levers did I actually name? If the answer is one, you defaulted, regardless of how good the content was.</p>
+
+    <div class="kicker">
+      <div class="l">The reframe to carry</div>
+      <p>“I’m not the person who builds learning interventions. I’m the person who works out which of seven levers will actually move this — and sometimes says the answer isn’t mine to own. That sentence is the difference between an L&amp;D specialist and someone ready for an organisational remit.”</p>
+    </div>
+  </section>
+
+  <p class="foot">Seven levers · scan before you answer · name what you rejected</p>
+
+</main>
+</body>
+</html>
